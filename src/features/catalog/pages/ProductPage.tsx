@@ -55,7 +55,7 @@ export function ProductPage({ previewProduct }: { previewProduct?: CatalogProduc
   const { addItem } = useCart();
   const { trackProductView } = useGamification();
   const { isFavorite, toggleFavorite } = useFavorites();
-  const { products, loading, error } = useCatalog();
+  const { products, loading, error, categories: storeCategories = [] } = useCatalog();
   const product = previewProduct ?? products.find(item => item.id === productId);
   const [imageIndex, setImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -88,7 +88,8 @@ export function ProductPage({ previewProduct }: { previewProduct?: CatalogProduc
     );
 
   const relatedProducts = products.filter(item => item.id !== product.id && item.categories.some(category => product.categories.includes(category))).slice(0, 4);
-  const category = product.category ? catalogCategories[product.category] : null;
+  const category = storeCategories.find(item => item.slug === product.category)
+    ?? (product.category ? catalogCategories[product.category] : null);
   const selectedImage = product.images[imageIndex]?.url ?? product.image;
   const favorite = isFavorite(product.id);
   const discount =

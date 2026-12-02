@@ -5,8 +5,7 @@ import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Store, UserR
 import { Toaster } from "@/shared/ui/sonner";
 import { routes } from "@/app/router/paths";
 import { useAuth } from "@/features/auth/context/auth-context";
-import { useIsMobile } from "@/shared/ui/use-mobile";
-import { ConfirmProvider } from "@/features/admin/ui";
+import { ConfirmProvider, useMediaQuery } from "@/features/admin/ui";
 import { adminNavGroups, currentNavItem } from "./admin-nav";
 import styles from "./AdminLayout.module.css";
 
@@ -21,17 +20,17 @@ function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavig
 
   return (
     <>
-      <div className={styles.brand}>
-        <span className={styles.brandSymbol} aria-hidden="true">t<span>.</span></span>
+      <Link to={routes.adminDashboard} className={styles.brand} aria-label="Toque de Mulher — visão geral" onClick={onNavigate}>
+        <img className={styles.brandSymbol} src="/icone.png" alt="" width={40} height={40} />
         {!collapsed && <span className={styles.brandText}><strong>toque de mulher<span>.</span></strong><small>Painel de gestão</small></span>}
-      </div>
+      </Link>
 
       <nav className={styles.nav} aria-label="Seções do painel">
         {adminNavGroups.map(group => (
           <div key={group.label} className={styles.navGroup} role="group" aria-labelledby={`nav-${group.label}`}>
             <span id={`nav-${group.label}`} className={collapsed ? "sr-only" : styles.navHeading}>{group.label}</span>
             <ul className={styles.navList}>
-              {group.items.map(item => {
+              {group.items.filter(item => !item.pending).map(item => {
                 const Icon = item.icon;
                 if (!item.to) {
                   return (
@@ -100,7 +99,7 @@ function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavig
 
 export function AdminLayout() {
   const location = useLocation();
-  const isMobile = useIsMobile();
+  const isMobile = useMediaQuery("(max-width: 1023px)");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem(COLLAPSE_KEY) === "1"; } catch { return false; }
@@ -167,7 +166,7 @@ export function AdminLayout() {
               <li aria-current="page"><strong>{pageLabel}</strong></li>
             </ol>
           </nav>
-          {isMobile && <span className={styles.topbarBrand} aria-hidden="true">t<span>.</span></span>}
+          {isMobile && <img className={styles.topbarBrand} src="/icone.png" width={32} height={32} alt="Toque de Mulher" />}
         </header>
 
         <main id="admin-main" className={styles.content} tabIndex={-1}>

@@ -20,7 +20,7 @@ import styles from "./BannerEditor.module.css";
 type Slide = BannerSlide & { uid: string };
 type SlideField = "title" | "subtitle" | "button_label" | "destination" | "alt_text" | "desktop_image_url";
 type SlideErrors = Partial<Record<SlideField, string>>;
-const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 const COMPARED: (keyof BannerSlide)[] = ["title", "subtitle", "button_label", "destination", "alt_text", "desktop_image_url", "mobile_image_url", "active"];
 const snapshot = (slides: Slide[]) => JSON.stringify(slides.map(slide => [...COMPARED.map(key => slide[key] ?? null), slide.banner_key]));
@@ -189,7 +189,7 @@ export function BannerEditor({ onWorkingChange, onDirtyChange, onOpenPreview }: 
       if (prepared.width && prepared.width < BANNER_IMAGE[variant].minWidth) {
         throw new Error(`A imagem tem ${prepared.width} px de largura; o mínimo para ${variant === "desktop" ? "computador" : "celular"} é ${BANNER_IMAGE[variant].minWidth} px.`);
       }
-      if (prepared.file.size > MAX_UPLOAD_BYTES) throw new Error(`A imagem ficou com ${formatBytes(prepared.file.size)}; o limite é 8 MB.`);
+      if (prepared.file.size > MAX_UPLOAD_BYTES) throw new Error(`A imagem ficou com ${formatBytes(prepared.file.size)}; o limite é 5 MB. Escolha uma imagem menor.`);
       // The file goes to storage now, but the store only changes after saving and publishing.
       const asset = await uploadBannerAsset(prepared.file, variant);
       patch(uid, variant === "desktop" ? { desktop_image_url: asset.url } : { mobile_image_url: asset.url });

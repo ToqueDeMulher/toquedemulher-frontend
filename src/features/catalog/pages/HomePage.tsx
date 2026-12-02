@@ -26,10 +26,6 @@ import { routes } from "@/app/router/paths";
 import { useAuth } from "@/features/auth/context/auth-context";
 import { useCart } from "@/features/cart/context/cart-context";
 import { Reveal } from "@/shared/animation/Reveal";
-import {
-  catalogCategories,
-  type CatalogCategorySlug,
-} from "@/features/catalog/data/catalog-products";
 import { useGamification } from "@/features/gamification/context/gamification-context";
 import { useCatalog } from "@/features/catalog/context/catalog-context";
 import { CatalogFeedback } from "@/features/catalog/components/CatalogFeedback";
@@ -80,9 +76,9 @@ export function HomePage() {
   const [heroIndex, setHeroIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
-  const [category, setCategory] = useState<CatalogCategorySlug | "all">("all");
+  const [category, setCategory] = useState("all");
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const { products: catalogProducts } = useCatalog();
+  const { products: catalogProducts, categories: storeCategories = [] } = useCatalog();
   const [recentIds] = useState(() => {
     try {
       const ids: unknown = JSON.parse(
@@ -349,7 +345,7 @@ export function HomePage() {
           >
             Todos os favoritos
           </button>
-          {Object.values(catalogCategories).map((item) => (
+          {storeCategories.map((item) => (
             <button
               key={item.slug}
               type="button"

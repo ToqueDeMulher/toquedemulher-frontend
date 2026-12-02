@@ -6,9 +6,11 @@ export type CatalogCategorySlug =
   | "perfumes";
 
 export type CatalogCategory = {
-  slug: CatalogCategorySlug;
+  slug: string;
   title: string;
   description: string;
+  id?: number;
+  parentId?: number | null;
 };
 
 export type CatalogProduct = {

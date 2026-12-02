@@ -1,10 +1,14 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { apiRequest, resolveApiAssetUrl } from "@/shared/api/api-client";
-import type { CatalogProduct } from "@/features/catalog/data/catalog-products";
+import type { CatalogCategory, CatalogProduct } from "@/features/catalog/data/catalog-products";
+
+type PublicCategory = { id: number; name: string; slug: string; description: string | null; parent_id: number | null };
 
 type CatalogState = {
   products: CatalogProduct[];
+  categories: CatalogCategory[];
+  categoriesLoading: boolean;
   loading: boolean;
   error: string | null;
   reload: () => void;
@@ -19,6 +23,8 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<CatalogProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [categories, setCategories] = useState<CatalogCategory[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [store, setStore] = useState<{ free_shipping_threshold: number; contact_email: string | null } | null>(null);
 
   useEffect(() => {
@@ -30,6 +36,17 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
+    setCategoriesLoading(true);
+    apiRequest<PublicCategory[]>("/categories", { signal: controller.signal, cache: "no-store" })
+      .then(items => {
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(items) || items.some(item => typeof item.slug !== "string" || typeof item.name !== "string")) {
+          throw new Error("Categorias indisponíveis");
+        }
+        setCategories(items.map(item => ({ id: item.id, slug: item.slug, title: item.name, description: item.description ?? "", parentId: item.parent_id })));
+      })
+      .catch(() => { if (!controller.signal.aborted) setCategories([]); })
+      .finally(() => { if (!controller.signal.aborted) setCategoriesLoading(false); });
     apiRequest<CatalogProduct[]>("/products", { signal: controller.signal, cache: "no-store" })
       .then(products => {
         if (controller.signal.aborted) return;
@@ -59,7 +76,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   }, [pathname, revision]);
 
   return <CatalogContext.Provider value={{
-    products: loading || error ? [] : data, loading, error,
+    products: loading || error ? [] : data, loading, error, categories, categoriesLoading,
     reload: () => setRevision(value => value + 1),
     freeShippingThreshold: store && store.free_shipping_threshold > 0 ? store.free_shipping_threshold : null,
     contactEmail: store?.contact_email ?? null,

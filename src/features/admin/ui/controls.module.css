@@ -31,6 +31,18 @@
 .segment:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--theme-focus); }
 .segmentedSm .segment { min-height: 2rem; padding: .25rem .7rem; font-size: .8125rem; }
 .segmentCount { padding: 0 .4rem; border-radius: 999px; background: var(--theme-brand-soft); color: var(--theme-brand-strong); font-size: .75rem; }
+@media (max-width: 640px) {
+  .segmented:has(.segment:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    overflow: visible;
+  }
+  .segmented:has(.segment:nth-child(4)) .segment {
+    justify-content: center;
+    min-height: 2.5rem;
+  }
+}
 
 /* Toggle */
 .toggle {

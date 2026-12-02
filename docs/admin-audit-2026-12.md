@@ -159,3 +159,53 @@ antes do deploy desse backend.
   para a imagem de celular (até 639 px). Antes da primeira publicação, se a
   API falhar ou se demorar mais de 4 s, mostra os destaques atuais (Perfumes
   e Skincare), que continuam como reserva.
+
+## Integração e identidade — revisão de 02/12/2026
+
+- A alteração local do backend reúne os contratos de catálogo que estavam em
+  `feat/admin-catalog-editing` com o CMS de banners: marcas, edição completa,
+  duplicação, arquivamento/restauração, fotos e ajuste de estoque com proteção
+  contra saldo desatualizado.
+- As migrações `20261203090000_product_archive` e
+  `20261203100000_banner_content_revisions` foram aplicadas no Supabase
+  configurado, com registro no histórico. As três tabelas do CMS têm RLS
+  habilitada. O navegador continua usando a API autenticada; chaves de serviço
+  permanecem no backend.
+- O painel usa o símbolo real da marca, rosa `#f73986`, fundo `#fffafc`, apoio
+  escuro `#38212e`, All Round Gothic nos títulos e Noto Sans no conteúdo.
+  Textos de ação usam um rosa mais escuro para manter leitura em fundo claro.
+  Títulos, seções, navegação, diálogos e ações seguem a mesma hierarquia.
+- O menu usa gaveta até 1023 px, corrigindo o conteúdo abaixo da barra lateral
+  em tablets. Recursos sem rota não aparecem na navegação. Os filtros de status
+  ficam em duas colunas no celular, e as ações da publicação continuam
+  acessíveis em uma coluna lateral rolável.
+- Categorias da vitrine, busca do menu e filtros da Home vêm de `/categories`.
+  Novos slugs abrem suas páginas; categorias superiores incluem produtos das
+  subcategorias, e a trilha mostra os ancestrais.
+- O limite de banners foi alinhado aos 5 MB do bucket existente. A otimização
+  no navegador é mantida; imagens que continuam acima do limite recebem erro
+  antes do envio ao Storage.
+- A API local foi verificada com o Supabase real para produtos, marcas,
+  categorias, estoque, fotos, publicação/arquivamento/restauração/duplicação,
+  carrossel, avisos e indicadores. Os registros ficaram em uma transação
+  revertida, incluindo as publicações de teste. Os dois uploads temporários
+  foram removidos. O conteúdo publicado da loja foi preservado.
+
+As alterações de aplicação estão nos dois repositórios locais. Esta revisão
+não publicou frontend ou backend nos provedores de hospedagem.
+
+### Verificações desta revisão
+
+- Node 22: tipagem da aplicação e dos testes, build de produção com API na
+  mesma origem e 142 testes unitários com os limites de cobertura do CI.
+- Playwright: 75 cenários passaram em desktop/celular; sete repetições foram
+  ignoradas porque os tamanhos de tela já são definidos nos testes de navegação
+  e responsividade. Foram verificadas as onze telas administrativas em cinco
+  larguras, além dos fluxos de compra, autenticação e conteúdo.
+- Backend: a suíte completa passou com 297 testes e cinco cenários de
+  concorrência ignorados por falta de PostgreSQL de teste dedicado. Após a
+  correção do limite de upload, os onze testes de banners, incluindo a nova
+  regressão de tamanho, também passaram. O Supabase real foi verificado
+  separadamente com transação revertida, sem usar esses testes destrutivos.
+- Capturas em `artifacts/admin-review/` mostram o visual com dados de teste;
+  não representam os indicadores ou o catálogo reais da loja.

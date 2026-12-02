@@ -1,7 +1,7 @@
 import { useCatalog } from "@/features/catalog/context/catalog-context";
 import { CatalogFeedback } from "@/features/catalog/components/CatalogFeedback";
 import { useEffect, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import {
   ArrowRight,
   Heart,
@@ -71,26 +71,45 @@ function formatSubcategory(value: string) {
 export function CategoryPage() {
   const { category } = useParams();
   const { addItem } = useCart();
-  const { products, loading, error } = useCatalog();
+  const { products, loading, error, categories: storeCategories = [], categoriesLoading = false } = useCatalog();
   const { trackCategoryView } = useGamification();
   const [filteredCategory, setFilteredCategory] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
-  const isValidCategory = isCatalogCategorySlug(category);
+  const categoryConfig = storeCategories.find(item => item.slug === category)
+    ?? (isCatalogCategorySlug(category) ? catalogCategories[category] : undefined);
+  const isValidCategory = Boolean(categoryConfig);
 
   useEffect(() => {
     if (!isValidCategory) return;
     setFilteredCategory("all");
     setSortBy("featured");
-    trackCategoryView(category);
+    if (isCatalogCategorySlug(category)) trackCategoryView(category);
   }, [category, isValidCategory, trackCategoryView]);
 
-  if (!isValidCategory) {
-    return <Navigate to={routes.category(defaultCategorySlug)} replace />;
+  if (categoriesLoading) return <div className="store-empty" role="status">Carregando categoria…</div>;
+  if (!categoryConfig || !category) {
+    return <div className="store-empty"><h1>Categoria não encontrada</h1><p>Explore as categorias disponíveis na loja.</p><Button asChild><Link to={routes.home}>Ver a loja</Link></Button></div>;
   }
 
-  const categoryConfig = catalogCategories[category];
-  const editorial = CATEGORY_EDITORIAL[category];
-  const categoryProducts = products.filter(product => product.categories.includes(category));
+  const preset = CATEGORY_EDITORIAL[category as CatalogCategorySlug];
+  const editorial = {
+    eyebrow: preset?.eyebrow ?? "Beleza e autocuidado",
+    statement: preset?.statement ?? categoryConfig.title,
+    note: categoryConfig.description || preset?.note || "Conheça os produtos desta categoria.",
+  };
+  const includedSlugs = new Set([category]);
+  const includedIds = new Set(storeCategories.filter(item => item.slug === category).map(item => item.id));
+  // A parent category also contains the products of its nested categories.
+  let added = true;
+  while (added) {
+    added = false;
+    for (const item of storeCategories) {
+      if (item.parentId != null && includedIds.has(item.parentId) && !includedSlugs.has(item.slug)) {
+        includedIds.add(item.id); includedSlugs.add(item.slug); added = true;
+      }
+    }
+  }
+  const categoryProducts = products.filter(product => product.categories.some(slug => includedSlugs.has(slug)));
   const subcategories = [
     "all",
     ...new Set(
@@ -119,9 +138,12 @@ export function CategoryPage() {
     }
   });
 
-  const categoryIndex = CATEGORY_ORDER.indexOf(category);
+  const categoryOrder: string[] = storeCategories.length ? storeCategories.map(item => item.slug) : CATEGORY_ORDER;
+  const categoryIndex = categoryOrder.indexOf(category);
   const nextCategory =
-    CATEGORY_ORDER[(categoryIndex + 1) % CATEGORY_ORDER.length] ?? defaultCategorySlug;
+    categoryOrder[(categoryIndex + 1) % categoryOrder.length] ?? defaultCategorySlug;
+  const nextCategoryConfig = storeCategories.find(item => item.slug === nextCategory)
+    ?? catalogCategories[nextCategory as CatalogCategorySlug] ?? categoryConfig;
   const hasFilterChoices = subcategories.length > 2;
   const hasSortingChoices = categoryProducts.length > 1;
 
@@ -142,7 +164,7 @@ export function CategoryPage() {
 
           <aside className={styles.heroAside} aria-label="Resumo da categoria">
             <span className={styles.heroIndex}>
-              0{categoryIndex + 1} / 0{CATEGORY_ORDER.length}
+              {String(categoryIndex + 1).padStart(2, "0")} / {String(categoryOrder.length).padStart(2, "0")}
             </span>
             <div className={styles.heroAsideMain}>
               <strong>{categoryProducts.length}</strong>
@@ -260,7 +282,7 @@ export function CategoryPage() {
             <p className={styles.discoveryEyebrow}>Continue descobrindo</p>
             <h2 className={styles.discoveryTitle}>
               Depois de {categoryConfig.title.toLowerCase()}, explore {" "}
-              {catalogCategories[nextCategory].title.toLowerCase()}.
+              {nextCategoryConfig.title.toLowerCase()}.
             </h2>
             <p className={styles.discoveryText}>
               Uma nova seleção espera por você, com escolhas para completar o seu ritual.
@@ -269,7 +291,7 @@ export function CategoryPage() {
           <div className={styles.discoveryActions}>
             <Button asChild className={styles.discoveryPrimary}>
               <Link to={routes.category(nextCategory)}>
-                Ver {catalogCategories[nextCategory].title}
+                Ver {nextCategoryConfig.title}
                 <ArrowRight className={styles.actionIcon} />
               </Link>
             </Button>

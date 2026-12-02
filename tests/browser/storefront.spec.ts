@@ -25,6 +25,7 @@ async function mockStore(page: Page, products = [product]) {
   await page.route("**/api/v1/**", async route => {
     const path = new URL(route.request().url()).pathname;
     const data = path === "/api/v1/products" ? products
+      : path === "/api/v1/categories" ? [{ id: 1, name: "Perfumes", slug: "perfumes", description: "Fragrâncias da loja", parent_id: null }]
       : path === "/api/v1/store" ? { free_shipping_threshold: 150, contact_email: null }
       : path === "/api/v1/addresses/" ? [address]
       : path === "/api/v1/payments/methods" ? ["PIX"]

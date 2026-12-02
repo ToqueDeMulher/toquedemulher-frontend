@@ -1,5 +1,5 @@
 import { useCatalog } from "@/features/catalog/context/catalog-context";
-import type { CatalogProduct } from "@/features/catalog/data/catalog-products";
+import type { CatalogCategory, CatalogProduct } from "@/features/catalog/data/catalog-products";
 import { Link, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import {
@@ -44,7 +44,22 @@ function titleFromSlug(slug: string) {
     .join(" ");
 }
 
-function getBreadcrumbItems(pathname: string, search: string, products: CatalogProduct[]): BreadcrumbItem[] {
+function categoryTrail(slug: string, categories: CatalogCategory[]): BreadcrumbItem[] {
+  const trail: BreadcrumbItem[] = [];
+  const visited = new Set<number>();
+  let item = categories.find(category => category.slug === slug);
+  while (item && (item.id === undefined || !visited.has(item.id))) {
+    trail.unshift({ label: item.title, to: routes.category(item.slug) });
+    if (item.id !== undefined) visited.add(item.id);
+    item = item.parentId == null ? undefined : categories.find(category => category.id === item?.parentId);
+  }
+  return trail.length ? trail : [{
+    label: isCatalogCategorySlug(slug) ? catalogCategories[slug].title : titleFromSlug(slug),
+    to: routes.category(slug),
+  }];
+}
+
+function getBreadcrumbItems(pathname: string, search: string, products: CatalogProduct[], categories: CatalogCategory[]): BreadcrumbItem[] {
   if (pathname === routes.home) return [];
 
   const base: BreadcrumbItem[] = [{ label: "Home", to: routes.home }];
@@ -52,10 +67,10 @@ function getBreadcrumbItems(pathname: string, search: string, products: CatalogP
   const productMatch = matchPath(routes.product(), pathname);
   if (productMatch?.params.productId) {
     const product = products.find(product => product.id === productMatch.params.productId);
-    if (product && product.category && isCatalogCategorySlug(product.category)) {
+    if (product && product.category) {
       return [
         ...base,
-        { label: catalogCategories[product.category].title, to: routes.category(product.category) },
+        ...categoryTrail(product.category, categories),
         { label: product.name },
       ];
     }
@@ -65,14 +80,7 @@ function getBreadcrumbItems(pathname: string, search: string, products: CatalogP
   const categoryMatch = matchPath(routes.category(), pathname);
   if (categoryMatch?.params.category) {
     const category = categoryMatch.params.category;
-    return [
-      ...base,
-      {
-        label: isCatalogCategorySlug(category)
-          ? catalogCategories[category].title
-          : titleFromSlug(category),
-      },
-    ];
+    return [...base, ...categoryTrail(category, categories)];
   }
 
   const checkoutMatch = matchPath(routes.checkoutStep(), pathname);
@@ -111,13 +119,13 @@ function getBreadcrumbItems(pathname: string, search: string, products: CatalogP
 export function PageNavigation() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { products } = useCatalog();
+  const { products, categories = [] } = useCatalog();
   // In the admin preview iframe, behave exactly as on the page being previewed.
   const previewProduct = usePreviewProduct();
   const pathname = previewProduct ? routes.product(previewProduct.id)
     : location.pathname === routes.storePreview ? routes.home : location.pathname;
   const items = isPreviewPath(location.pathname) && !previewProduct && pathname !== routes.home ? []
-    : getBreadcrumbItems(pathname, location.search, previewProduct ? [previewProduct, ...products] : products);
+    : getBreadcrumbItems(pathname, location.search, previewProduct ? [previewProduct, ...products] : products, categories);
 
   if (items.length === 0) return null;
 

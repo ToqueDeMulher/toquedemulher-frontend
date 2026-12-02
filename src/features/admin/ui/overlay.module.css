@@ -44,7 +44,7 @@
   border-bottom: 1px solid var(--theme-border-soft);
 }
 .heading { flex: 1; min-width: 0; }
-.title { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; font-family: inherit; }
+.title { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -.025em; line-height: 1.35; font-family: var(--font-display); }
 .description { margin: .25rem 0 0; font-size: .875rem; line-height: 1.5; color: var(--theme-text-secondary); }
 .close {
   display: grid;
@@ -158,7 +158,7 @@
   cursor: pointer;
 }
 .tab:hover { color: var(--theme-text-primary); background: var(--theme-surface-secondary); }
-.tab[data-state="active"] { background: var(--adm-wine); color: #fff; }
+.tab[data-state="active"] { background: var(--theme-brand-fill); color: var(--theme-on-brand); }
 .tab:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--theme-focus); }
 .tabIcon { display: grid; place-items: center; }
 .tabPanel { min-width: 0; outline: none; }
