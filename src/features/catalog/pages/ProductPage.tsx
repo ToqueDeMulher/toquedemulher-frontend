@@ -44,13 +44,19 @@ import styles from "./ProductPage.module.css";
 const money = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export function ProductPage() {
-  const { productId = "1" } = useParams();
+/**
+ * Product detail page. With `previewProduct` it renders admin data that may be
+ * unpublished: nothing is tracked and cart/favorites are left untouched.
+ */
+export function ProductPage({ previewProduct }: { previewProduct?: CatalogProduct } = {}) {
+  const params = useParams();
+  const productId = previewProduct?.id ?? params.productId ?? "1";
+  const preview = Boolean(previewProduct);
   const { addItem } = useCart();
   const { trackProductView } = useGamification();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { products, loading, error } = useCatalog();
-  const product = products.find(item => item.id === productId);
+  const product = previewProduct ?? products.find(item => item.id === productId);
   const [imageIndex, setImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -61,10 +67,13 @@ export function ProductPage() {
     setImageIndex(0);
   }, [productId]);
   useEffect(() => {
-    if (product?.category) trackProductView(product.id, product.category);
-  }, [product, trackProductView]);
+    if (!preview && product?.category) trackProductView(product.id, product.category);
+  }, [preview, product, trackProductView]);
+  useEffect(() => {
+    if (preview && imageIndex >= (previewProduct?.images.length ?? 0)) setImageIndex(0);
+  }, [preview, previewProduct, imageIndex]);
 
-  if (loading || error) return <CatalogFeedback />;
+  if (!preview && (loading || error)) return <CatalogFeedback />;
 
   if (!product)
     return (
@@ -148,6 +157,7 @@ export function ProductPage() {
             >
               {category?.title ?? "Catálogo"} <ArrowRight size={14} />
             </Link>
+            {product.brand && <p className={styles.brand}>{product.brand}</p>}
             <h1 id="product-title" className={styles.title}>
               {product.name}
             </h1>
@@ -222,6 +232,10 @@ export function ProductPage() {
                 disabled={!product.available}
                 className={styles.addButton}
                 onClick={() => {
+                  if (preview) {
+                    toast.info("Prévia: o carrinho não é alterado.");
+                    return;
+                  }
                   addItem(product, quantity);
                   toast.success("Produto adicionado ao carrinho.");
                 }}
@@ -233,7 +247,7 @@ export function ProductPage() {
                 className={`${styles.favoriteButton} ${favorite ? styles.favoriteActive : ""}`}
                 aria-pressed={favorite}
                 aria-label={`${favorite ? "Remover" : "Adicionar"} ${product.name} ${favorite ? "dos" : "aos"} favoritos`}
-                onClick={() => toggleFavorite(product.id)}
+                onClick={() => preview ? toast.info("Prévia: os favoritos não são alterados.") : toggleFavorite(product.id)}
               >
                 <Heart size={20} fill={favorite ? "currentColor" : "none"} />
               </Button>

@@ -1,0 +1,43 @@
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 1rem;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  border-radius: .875rem;
+  background: var(--theme-surface-secondary);
+  text-align: center;
+}
+.summary span { display: block; font-size: .8125rem; color: var(--theme-text-secondary); }
+.summary strong { display: block; font-size: 1.75rem; font-variant-numeric: tabular-nums; color: var(--theme-text-primary); }
+.summaryArrow { color: var(--theme-text-muted); transform: rotate(45deg); }
+.changed { color: var(--adm-wine) !important; }
+.form { display: grid; gap: 1rem; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+.history { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--theme-border-soft); }
+.history h3 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .75rem; font-size: .875rem; font-weight: 700; color: var(--theme-text-primary); }
+.historyEmpty { margin: 0; font-size: .875rem; color: var(--theme-text-secondary); }
+.historyList { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.historyList li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .5rem 0;
+  font-size: .8125rem;
+  border-bottom: 1px solid var(--theme-border-soft);
+}
+.historyList li:last-child { border-bottom: 0; }
+.historyText { display: grid; min-width: 0; color: var(--theme-text-secondary); }
+.historyText strong { color: var(--theme-text-primary); font-variant-numeric: tabular-nums; }
+.historyText span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.historyList time { color: var(--theme-text-muted); white-space: nowrap; }
+.movement { padding: .15rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.movementIn { background: var(--adm-success-soft); color: var(--adm-success); }
+.movementOut { background: var(--adm-warning-soft); color: var(--adm-warning); }
+@media (max-width: 560px) {
+  .row { grid-template-columns: 1fr; }
+  .historyList li { grid-template-columns: auto minmax(0, 1fr); }
+  .historyList time { grid-column: 2; }
+}

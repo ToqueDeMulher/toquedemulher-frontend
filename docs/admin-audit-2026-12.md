@@ -61,3 +61,61 @@ Recursos futuros não devem aparecer como links funcionais até que seus contrat
 destrutivas), `SaveStatus` (não salvo, salvando, salvo, erro),
 `useUnsavedChangesWarning`, skeletons, estados vazio/erro e `Field`
 (rótulo visível, unidade, ajuda e erro ligados por `aria-describedby`).
+
+## Catálogo e navegação (PR `feat/admin-catalog-redesign`)
+
+Depende do backend `feat/admin-catalog-editing` (marcas, arquivamento,
+duplicação, remoção de foto e novos atributos no PATCH). A migração
+`20261203090000_product_archive.sql` precisa estar aplicada antes do deploy
+desse backend.
+
+- **Navegação** (`layout/admin-nav.ts`): grupos Dashboard, Catálogo,
+  Personalização, Operação e Conta. Um único item ativo por rota (por exemplo,
+  `/admin/produtos/:id` acende "Produtos", não "Novo produto"). Itens sem tela
+  ("Importar produtos" e "Pedidos") aparecem desabilitados com o selo
+  "Em breve". Barra lateral recolhível no desktop e gaveta no celular, com
+  trilha de navegação no topo. O tema passou a ser claro (rosa queimado,
+  vinho e neutros), e os tokens valem também dentro de portais (diálogos e
+  menus).
+- **Produtos** (`/admin/produtos`): tabela no desktop e cartões no celular,
+  com miniatura padronizada, marca, categoria principal, preço, saldo (selos
+  "baixo" ≤ 5 e "sem estoque") e status (publicado, rascunho, arquivado).
+  Filtros de status, categoria, marca, estoque e ordenação ficam na URL, então
+  voltar do editor mantém a lista como estava. A busca roda no servidor com
+  atraso de 350 ms; a paginação tem 20 itens por página. Ações: Editar,
+  Pré-visualizar, Duplicar (rascunho com estoque zerado), Publicar ou Retirar
+  da vitrine, Ajustar estoque, Arquivar e Restaurar. Retirar da vitrine e
+  arquivar pedem confirmação.
+- **Editor** (`/admin/produtos/novo` e `/admin/produtos/:id`): oito seções
+  numeradas e uma coluna lateral fixa com status, foto principal, prévia,
+  checklist de publicação (o mesmo de `validate_publishable`) e as ações.
+  Erros aparecem ao lado do campo e o foco vai para o primeiro inválido. Os
+  textos crescem até um limite e mostram contador de caracteres.
+  - Criar: o produto é gravado como rascunho, as fotos (otimizadas para WebP
+    no navegador, até 1600 px) sobem na ordem escolhida e só então ele é
+    publicado, se pedido. Se alguma foto falhar, nada é publicado e o editor
+    abre com o aviso. Sem resposta, ou com erro 5xx, a tela avisa que a
+    criação pode ter ocorrido e pede para conferir a lista antes de repetir.
+  - Editar: o PATCH leva só os campos alterados e nunca leva estoque. Depois
+    de salvar, o produto é relido para mostrar exatamente o que foi gravado.
+    As fotos são enviadas ou removidas na hora, com confirmação para remover.
+  - Marca: seleção com cadastro rápido no próprio formulário. Categorias:
+    múltiplas, com principal e aviso quando só há categorias inativas.
+- **Estoque**: ajustes num diálogo próprio (entrada, saída ou definir total),
+  com motivo, histórico das últimas movimentações e guarda
+  `expected_quantity` (409 explicado ao lado do campo). Página
+  `/admin/estoque` com indicadores (unidades, sem estoque, baixo) e filtro
+  "Precisa de atenção".
+- **Marcas** (`/admin/catalogo/marcas`): cadastrar, renomear e excluir
+  (bloqueado quando há produtos usando a marca).
+- **Prévia**: `/previa/produto` (só para administradores) renderiza a
+  `ProductPage` real dentro de um iframe da mesma origem, em largura de
+  computador (1366 px) ou de celular (390 px). Os dados chegam por
+  `postMessage`, inclusive as alterações ainda não salvas. A prévia não
+  chama a API de escrita: links ficam inertes, carrinho e favoritos não
+  mudam, e a visita não entra na gamificação. A loja passou a exibir a marca
+  na página do produto.
+- **Telas removidas**: `ProductCreatePage` e `ProductManagementPage` foram
+  substituídas pelo editor. Contato e e-mail do fornecedor e validade por
+  lote, que eram campos desabilitados, agora aparecem como texto de ajuda
+  dizendo que ainda não são cadastrados pelo painel.

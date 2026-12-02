@@ -22,6 +22,7 @@ export interface CreateProductPayload {
   description_id?: number | null;
   description?: ProductDescriptionPayload | null;
   category_ids?: number[];
+  primary_category_id?: number | null;
   stock_quantity?: number;
   supplier_products?: {
     supplier_name: string;
@@ -43,13 +44,33 @@ export interface CreateProductResponse {
   message: string;
 }
 
-export interface UpdateProductPayload {
+export interface ProductAttributes {
+  volume: string | null;
+  target_audience: string | null;
+  product_type: string | null;
+  skin_type: string | null;
+  hair_type: string | null;
+  color: string | null;
+  fragrance: string | null;
+  spf: number | null;
+  vegan: boolean;
+  cruelty_free: boolean;
+  hypoallergenic: boolean;
+  shipping_width: number | null;
+  shipping_height: number | null;
+  shipping_length: number | null;
+  shipping_weight: number | null;
+}
+
+export interface UpdateProductPayload extends Partial<ProductAttributes> {
   name?: string;
   price?: number;
   active?: boolean;
   slug?: string;
+  brand_id?: number | null;
   description?: ProductDescriptionPayload;
   category_ids?: number[];
+  primary_category_id?: number | null;
   stock_quantity?: number;
   /** Balance shown when the editor opened; the API answers 409 if it changed meanwhile. */
   expected_stock_quantity?: number;
@@ -96,13 +117,21 @@ export interface AdminProductImage {
   order: number;
   is_primary: boolean;
 }
-export interface AdminProduct {
+export interface AdminBrand { id: number; name: string }
+
+export interface AdminProduct extends Partial<ProductAttributes> {
   id: string;
   name: string;
   slug: string;
   price: number;
   active: boolean;
-  status: "draft" | "published";
+  status: "draft" | "published" | "archived";
+  brand_id?: number | null;
+  brand?: AdminBrand | null;
+  primary_category_id?: number | null;
+  archived_at?: string | null;
+  created_at?: string;
+  updated_at?: string;
   image: string;
   images: AdminProductImage[];
   categories: AdminCategory[];

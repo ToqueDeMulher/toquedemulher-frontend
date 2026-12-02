@@ -23,11 +23,12 @@ export async function getPublishedProduct(productId: string): Promise<CatalogPro
 
 export type { AdminProduct } from "@/features/admin/types/product";
 
-export const getAdminProducts = (filters: { search?: string; status?: string; categoryId?: number } = {}) => {
+export const getAdminProducts = (filters: { search?: string; status?: string; categoryId?: number; brandId?: number } = {}) => {
   const query = new URLSearchParams();
   if (filters.search?.trim()) query.set("search", filters.search.trim());
   if (filters.status && filters.status !== "all") query.set("status", filters.status);
   if (filters.categoryId) query.set("category_id", String(filters.categoryId));
+  if (filters.brandId) query.set("brand_id", String(filters.brandId));
   const suffix = query.size ? `?${query.toString()}` : "";
   return apiRequest<AdminProduct[]>(`/products/admin/all${suffix}`);
 };
@@ -70,6 +71,18 @@ export const publishProduct = (productId: string) =>
 
 export const unpublishProduct = (productId: string) =>
   apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/unpublish`, { method: "POST" });
+
+export const archiveProduct = (productId: string) =>
+  apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/archive`, { method: "POST" });
+
+export const unarchiveProduct = (productId: string) =>
+  apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/unarchive`, { method: "POST" });
+
+export const duplicateProduct = (productId: string) =>
+  apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/duplicate`, { method: "POST" });
+
+export const deleteProductImage = (productId: string, imageId: number) =>
+  apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/images/${imageId}`, { method: "DELETE" });
 
 export const setPrimaryProductImage = (productId: string, imageId: number) =>
   apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/images/${imageId}/primary`, { method: "POST" });

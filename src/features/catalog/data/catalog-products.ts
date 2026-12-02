@@ -17,6 +17,8 @@ export type CatalogProduct = {
   price: number;
   originalPrice?: number;
   image: string;
+  /** Brand name from the catalogue API (null when the product has no brand). */
+  brand?: string | null;
   rating: number;
   reviews: number;
   isNew?: boolean;
