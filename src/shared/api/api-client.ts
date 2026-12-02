@@ -39,11 +39,12 @@ function getApiTimeoutMs() {
 }
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number) { super(message); }
+  /** Structured `detail` from the API, when it is an object (e.g. a 409 with the current value). */
+  constructor(message: string, public status: number, public detail?: Record<string, unknown>) { super(message); }
 }
 
-function getErrorMessage(text: string, fallback: string) {
-  if (!text) return fallback;
+function parseError(text: string, fallback: string): { message: string; detail?: Record<string, unknown> } {
+  if (!text) return { message: fallback };
 
   try {
     const payload = JSON.parse(text) as {
@@ -53,13 +54,17 @@ function getErrorMessage(text: string, fallback: string) {
     };
     const detail = payload.detail ?? payload.message ?? payload.mensagem;
 
-    if (typeof detail === "string") return detail;
-    if (Array.isArray(detail)) return "Verifique os campos informados.";
+    if (typeof detail === "string") return { message: detail };
+    if (Array.isArray(detail)) return { message: "Verifique os campos informados." };
+    if (detail && typeof detail === "object") {
+      const record = detail as Record<string, unknown>;
+      return { message: typeof record.message === "string" ? record.message : fallback, detail: record };
+    }
   } catch {
-    return fallback;
+    return { message: fallback };
   }
 
-  return fallback;
+  return { message: fallback };
 }
 
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -110,7 +115,8 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
       clearAuthStorage();
       window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
     }
-    throw new ApiError(getErrorMessage(text, "Não foi possível concluir a solicitação. Tente novamente."), response.status);
+    const { message, detail } = parseError(text, "Não foi possível concluir a solicitação. Tente novamente.");
+    throw new ApiError(message, response.status, detail);
   }
 
   if (response.status === 204) {

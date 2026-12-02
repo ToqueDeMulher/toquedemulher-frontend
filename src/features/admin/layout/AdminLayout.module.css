@@ -37,6 +37,14 @@
   --theme-brand-soft: rgb(189 130 152 / 12%);
   --theme-on-brand: #19171a;
   --theme-focus: rgb(189 130 152 / 35%);
+  --adm-success: #6fd3a2;
+  --adm-success-soft: rgb(111 211 162 / 12%);
+  --adm-warning: #f2c27a;
+  --adm-warning-soft: rgb(242 194 122 / 12%);
+  --adm-danger: #f19aa6;
+  --adm-danger-soft: rgb(241 154 166 / 12%);
+  --adm-info: #9cc3f5;
+  --adm-info-soft: rgb(156 195 245 / 12%);
   color-scheme: dark;
 }
 

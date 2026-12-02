@@ -4,9 +4,6 @@
 .pageHeader h1 { margin: 0.35rem 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
 .pageHeader p, .panelHeader p { margin: 0; color: var(--admin-muted); }
 .eyebrow { display: inline-flex; align-items: center; gap: 0.4rem; color: #f73986; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; }
-.savedBadge, .pendingBadge { flex: none; padding: 0.45rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-.savedBadge { color: #73e0ad; background: #1d6b4b33; }
-.pendingBadge { color: #ffd58a; background: #8f611d33; }
 .panel { overflow: hidden; border: 1px solid var(--admin-line); border-radius: 18px; background: var(--theme-surface-primary); }
 .panelHeader { justify-content: space-between; gap: 1rem; padding: 1.25rem; border-bottom: 1px solid var(--admin-line); }
 .panelHeader h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.25rem; font-size: 1rem; }
@@ -35,7 +32,6 @@
 }
 @media (max-width: 640px) {
   .pageHeader, .panelHeader, .actions { align-items: stretch; flex-direction: column; }
-  .savedBadge, .pendingBadge { align-self: flex-start; }
   .panelHeader button { width: 100%; }
   .previewToggle { display: grid; grid-template-columns: 1fr 1fr; }
   .actions { position: static; }

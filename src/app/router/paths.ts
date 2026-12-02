@@ -9,6 +9,7 @@ export const routes = {
   adminProducts: "/admin/produtos",
   adminShipping: "/admin/envios",
   adminAnnouncements: "/admin/conteudo/avisos",
+  adminCategories: "/admin/catalogo/categorias",
   cart: "/carrinho",
   checkout: "/checkout",
   checkoutStep: (step: string = ":step") => `/checkout/${step}`,

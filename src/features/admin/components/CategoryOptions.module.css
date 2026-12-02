@@ -1,0 +1,15 @@
+.empty {
+  display: flex;
+  gap: .625rem;
+  align-items: flex-start;
+  padding: .75rem .875rem;
+  border: 1px dashed var(--theme-border-strong);
+  border-radius: .75rem;
+  background: var(--theme-brand-soft);
+  color: var(--theme-text-primary);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.empty svg { flex-shrink: 0; margin-top: .15rem; color: var(--theme-brand-strong); }
+.empty p { margin: 0; }
+.empty a { color: var(--theme-brand-strong); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }

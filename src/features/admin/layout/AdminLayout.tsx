@@ -8,6 +8,7 @@ import {
   PanelLeftOpen,
   PackagePlus,
   PackageSearch,
+  FolderTree,
   Megaphone,
   Store,
   UserRound,
@@ -18,6 +19,7 @@ import { Toaster } from "@/shared/ui/sonner";
 import { routes } from "@/app/router/paths";
 import { useAuth } from "@/features/auth/context/auth-context";
 import { useIsMobile } from "@/shared/ui/use-mobile";
+import { ConfirmProvider } from "@/features/admin/ui";
 import styles from "./AdminLayout.module.css";
 
 const adminNavItems = [
@@ -36,6 +38,7 @@ const adminNavItems = [
     label: "Produtos",
     icon: PackageSearch,
   },
+  { to: routes.adminCategories, label: "Categorias", icon: FolderTree },
   { to: routes.adminShipping, label: "Envios e etiquetas", icon: Truck },
 ] as const;
 
@@ -136,7 +139,7 @@ export function AdminLayout() {
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.to === routes.adminDashboard}
+                end
                 title={!isSidebarOpen && !isMobile ? item.label : undefined}
                 aria-label={item.label}
                 className={({ isActive }) =>
@@ -248,7 +251,9 @@ export function AdminLayout() {
             <span className={styles.statusContext}>ÁREA ADMINISTRATIVA</span>
           </div>
 
-          <Outlet />
+          <ConfirmProvider>
+            <Outlet />
+          </ConfirmProvider>
         </div>
       </main>
 

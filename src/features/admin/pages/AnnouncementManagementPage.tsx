@@ -11,6 +11,7 @@ import {
   publishAnnouncementDraft,
   saveAnnouncementDraft,
 } from "@/features/store-content/api/announcement-service";
+import { SaveStatus, notify, useConfirm, useUnsavedChangesWarning } from "@/features/admin/ui";
 import styles from "./AnnouncementManagementPage.module.css";
 
 type PreviewSize = "desktop" | "mobile";
@@ -37,6 +38,10 @@ export function AnnouncementManagementPage() {
   const [busy, setBusy] = useState<"save" | "publish" | "discard" | null>(null);
   const [dirty, setDirty] = useState(false);
   const [previewSize, setPreviewSize] = useState<PreviewSize>("desktop");
+  const [saveError, setSaveError] = useState(false);
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const confirm = useConfirm();
+  useUnsavedChangesWarning(dirty);
 
   const activePreview = useMemo(
     () => messages.filter((message) => message.active).map(({ active: _, ...message }) => message),
@@ -49,7 +54,7 @@ export function AnnouncementManagementPage() {
       .then((draft) => {
         if (active) setMessages(normalize(draft.messages));
       })
-      .catch((error: Error) => toast.error(error.message))
+      .catch((error: unknown) => notify.error(error, "Não foi possível carregar a faixa de avisos."))
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -90,13 +95,16 @@ export function AnnouncementManagementPage() {
     const error = validate(messages);
     if (error) return toast.error(error);
     setBusy("save");
+    setSaveError(false);
     try {
       const draft = await saveAnnouncementDraft(messages);
       setMessages(normalize(draft.messages));
       setDirty(false);
+      setSavedAt(new Date());
       toast.success("Rascunho salvo. A loja ainda não foi alterada.");
     } catch (error) {
-      toast.error((error as Error).message);
+      setSaveError(true);
+      notify.error(error, "Não foi possível salvar o rascunho.");
     } finally {
       setBusy(null);
     }
@@ -111,13 +119,20 @@ export function AnnouncementManagementPage() {
       setMessages(normalize(nextDraft.messages));
       toast.success("Faixa de avisos publicada na loja.");
     } catch (error) {
-      toast.error((error as Error).message);
+      notify.error(error, "Não foi possível publicar a faixa de avisos.");
     } finally {
       setBusy(null);
     }
   };
 
   const discard = async () => {
+    const ok = await confirm({
+      title: "Descartar alterações pendentes?",
+      description: "O rascunho volta a ser igual à faixa publicada na loja. Esta ação não pode ser desfeita.",
+      confirmLabel: "Descartar alterações",
+      tone: "danger",
+    });
+    if (!ok) return;
     setBusy("discard");
     try {
       const draft = await discardAnnouncementDraft();
@@ -125,7 +140,7 @@ export function AnnouncementManagementPage() {
       setDirty(false);
       toast.success("Alterações pendentes descartadas.");
     } catch (error) {
-      toast.error((error as Error).message);
+      notify.error(error, "Não foi possível descartar as alterações.");
     } finally {
       setBusy(null);
     }
@@ -141,9 +156,8 @@ export function AnnouncementManagementPage() {
           <h1>Faixa de avisos</h1>
           <p>Edite e visualize em rascunho. Os clientes só verão as mudanças após a publicação explícita.</p>
         </div>
-        <span className={dirty ? styles.pendingBadge : styles.savedBadge}>
-          {dirty ? "Alterações não salvas" : "Rascunho salvo"}
-        </span>
+        <SaveStatus state={busy === "save" ? "saving" : saveError ? "error" : dirty ? "dirty" : savedAt ? "saved" : "idle"}
+          savedAt={savedAt} idleLabel="Rascunho salvo" />
       </header>
 
       <section className={styles.panel} aria-labelledby="messages-title">

@@ -55,6 +55,7 @@ export function numberFieldError(value: string, rule: NumberRule): true | string
 
 export function productFieldError(name: ProductTextField, value: string, values: ProductFormValues): true | string {
   if (name === "name") return value.trim() ? true : "Informe o nome comercial.";
+  if (name === "category_id" && values.active && !value.trim()) return "Selecione uma categoria para publicar o produto.";
   if (name === "supplier_name" && !value.trim() && (values.supplier_price.trim() || values.lead_time_days.trim())) {
     return "Informe o fornecedor para vincular custo ou prazo.";
   }

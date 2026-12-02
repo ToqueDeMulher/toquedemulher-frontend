@@ -6,6 +6,8 @@ import {
   UploadProductImageOptions,
   AdminCategory,
   AdminProduct,
+  StockAdjustmentResult,
+  StockMovement,
 } from "@/features/admin/types/product";
 import { apiRequest } from "@/shared/api/api-client";
 import type { CatalogProduct } from "@/features/catalog/data/catalog-products";
@@ -44,6 +46,19 @@ export const updateProduct = (
     method: "PATCH",
     body: JSON.stringify(payload),
   });
+
+/** Sets an absolute balance; rejected with 409 (detail.current_quantity) if it changed since it was read. */
+export const adjustProductStock = (
+  productId: string,
+  input: { quantity: number; expected_quantity?: number; reason?: string },
+) =>
+  apiRequest<StockAdjustmentResult>(`/products/${encodeURIComponent(productId)}/stock/adjustments`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+
+export const getStockMovements = (productId: string, limit = 20) =>
+  apiRequest<StockMovement[]>(`/products/${encodeURIComponent(productId)}/stock/movements?limit=${limit}`);
 
 export const deleteProduct = (productId: string) =>
   apiRequest<{ message: string }>(`/products/${encodeURIComponent(productId)}`, {

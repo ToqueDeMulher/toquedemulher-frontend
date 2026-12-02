@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -11,8 +11,9 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/shared/ui/form";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
-import { createProduct, getAdminCategories, publishProduct, uploadProductImage } from "@/features/admin/api/product-service";
-import type { AdminCategory } from "@/features/admin/types/product";
+import { createProduct, publishProduct, uploadProductImage } from "@/features/admin/api/product-service";
+import { useAdminCategories } from "@/features/admin/hooks/use-admin-categories";
+import { CategoryLoadStatus, CategoryOptions } from "@/features/admin/components/CategoryOptions";
 import { ApiError } from "@/shared/api/api-client";
 import { buildProductPayload, defaultProductValues, imageOrderError, productFieldError, productImageError,
   type ProductFormValues, type ProductTextField } from "@/features/admin/lib/product-form";
@@ -54,17 +55,11 @@ export function ProductCreatePage() {
   const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [creationUnconfirmed, setCreationUnconfirmed] = useState(false);
-  const [categories, setCategories] = useState<AdminCategory[]>([]);
+  const categoryState = useAdminCategories();
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const busy = isSubmitting || Object.keys(uploadingImageIds).length > 0;
   let previewPayload = null;
   try { previewPayload = buildProductPayload(values); } catch { /* The preview waits for valid form values. */ }
-
-  useEffect(() => {
-    void getAdminCategories().then(value => setCategories(Array.isArray(value) ? value : [])).catch(error => {
-      setSubmitError(error instanceof Error ? error.message : "Não foi possível carregar as categorias.");
-    });
-  }, []);
 
   const forgetPendingFile = (fieldId: string) => {
     setPendingImageFiles(previous => {
@@ -301,10 +296,10 @@ export function ProductCreatePage() {
             <Card>
               <CardHeader>
                 <CardTitle>Categorias e tags</CardTitle>
-                <CardDescription>Selecione uma categoria já cadastrada.</CardDescription>
+                <CardDescription>Selecione uma categoria ativa. Ela é obrigatória para publicar; rascunhos podem ser salvos sem categoria.</CardDescription>
               </CardHeader>
               <CardContent>
-                <FormField control={control} name="category_id" rules={{ validate: value => productFieldError("category_id", value, form.getValues()) }} render={({ field }) => <FormItem><FormLabel>Categoria *</FormLabel><FormControl><select {...field} aria-label="Categoria"><option value="">Selecione</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></FormControl><FormMessage /></FormItem>} />
+                <FormField control={control} name="category_id" rules={{ validate: value => productFieldError("category_id", value, form.getValues()) }} render={({ field }) => <FormItem><FormLabel>Categoria{values.active ? " *" : ""}</FormLabel><FormControl><select {...field} aria-label="Categoria" aria-busy={categoryState.status === "loading"} disabled={field.disabled || categoryState.status === "loading"}><CategoryOptions state={categoryState} selected={[field.value]} /></select></FormControl><FormMessage /><CategoryLoadStatus state={categoryState} /></FormItem>} />
               </CardContent>
             </Card>
             <Card>
