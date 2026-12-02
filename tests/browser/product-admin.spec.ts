@@ -166,6 +166,7 @@ test("admin edits stock and description, filters drafts and publishes through th
   await page.route("**/api/v1/products/admin/all**", route => {
     return route.fulfill({ json: [current] });
   });
+  await page.route(`**/api/v1/products/admin/${id}`, route => route.fulfill({ json: current }));
   await page.route(`**/api/v1/products/${id}`, async route => {
     expect(route.request().method()).toBe("PATCH");
     patches++;

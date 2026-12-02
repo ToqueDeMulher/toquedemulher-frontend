@@ -5,7 +5,7 @@ import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { ProductManagementPage } from "@/features/admin/pages/ProductManagementPage";
 
 const api = vi.hoisted(() => ({
-  login: vi.fn(), products: vi.fn(), categories: vi.fn(), update: vi.fn(), publish: vi.fn(), unpublish: vi.fn(),
+  login: vi.fn(), products: vi.fn(), product: vi.fn(), categories: vi.fn(), update: vi.fn(), publish: vi.fn(), unpublish: vi.fn(),
 }));
 vi.mock("@/features/auth/context/auth-context", () => ({
   useAuth: () => ({ login: vi.fn(), isLoggedIn: false, role: "customer" }),
@@ -15,7 +15,7 @@ vi.mock("@/features/auth/api/auth-service", async (importOriginal) => ({
   loginRequest: api.login,
 }));
 vi.mock("@/features/admin/api/product-service", () => ({
-  getAdminProducts: api.products, getAdminCategories: api.categories, updateProduct: api.update,
+  getAdminProducts: api.products, getAdminProduct: api.product, getAdminCategories: api.categories, updateProduct: api.update,
   publishProduct: api.publish, unpublishProduct: api.unpublish,
 }));
 
@@ -44,6 +44,7 @@ describe("account forms and product administration", () => {
     api.products.mockResolvedValueOnce([product]);
     api.update.mockRejectedValueOnce(new Error("Serviço indisponível"))
       .mockResolvedValueOnce({ ...product, name: "Batom rosa", price: 55.5, stock_quantity: 4 });
+    api.product.mockResolvedValue({ ...product, name: "Batom rosa", price: 55.5, stock_quantity: 4 });
     render(<ProductManagementPage />);
     expect(screen.getByText("Carregando produtos...")).toBeVisible();
     fireEvent.click(await screen.findByRole("button", { name: "Editar" }));
