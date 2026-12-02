@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
-import { getAdminCategories, getAdminProducts, publishProduct, setPrimaryProductImage,
+import { getAdminCategories, getAdminProduct, getAdminProducts, publishProduct, setPrimaryProductImage,
   unpublishProduct, updateProduct, uploadProductImage } from "@/features/admin/api/product-service";
 import type { AdminCategory, AdminProduct } from "@/features/admin/types/product";
 import { numberFieldError, productImageError } from "@/features/admin/lib/product-form";
@@ -25,6 +25,8 @@ export function ProductManagementPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editBaseline, setEditBaseline] = useState("");
+  const [saveState, setSaveState] = useState<"idle" | "dirty" | "saving" | "saved" | "error">("idle");
   const mutation = useRef(false);
 
   const load = async () => {
@@ -46,7 +48,23 @@ export function ProductManagementPage() {
   const startEdit = (product: AdminProduct) => {
     setEditing(structuredClone(product)); setPrice(String(product.price));
     setStock(String(product.stock_quantity)); setError(null);
+    setEditBaseline(JSON.stringify({ product, price: String(product.price), stock: String(product.stock_quantity) }));
+    setSaveState("idle");
   };
+
+  const currentEdit = editing ? JSON.stringify({ product: editing, price, stock }) : "";
+  const dirty = Boolean(editing && editBaseline && currentEdit !== editBaseline);
+
+  useEffect(() => {
+    setSaveState(previous => dirty && previous !== "saving" ? "dirty" : previous);
+  }, [dirty]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
   const save = async () => {
     if (!editing || mutation.current) return;
@@ -57,24 +75,38 @@ export function ProductManagementPage() {
       !editing.category_ids.length ? "Selecione uma categoria." :
       priceError !== true ? priceError : stockError !== true ? stockError : null;
     if (message) { setError(message); return; }
-    mutation.current = true; setSaving(true);
+    const previousStock = editing.stock_quantity;
+    mutation.current = true; setSaving(true); setSaveState("saving");
     try {
-      const updated = await updateProduct(editing.id, {
+      await updateProduct(editing.id, {
         name: editing.name.trim(), price: Number(price), stock_quantity: Number(stock),
         category_ids: editing.category_ids,
         description: { text: editing.description!.text.trim(),
           usage_tips: editing.description!.usage_tips?.trim() || null,
           ingredients: editing.description!.ingredients?.trim() || null },
       }) as AdminProduct;
-      setProducts(current => current.map(item => item.id === updated.id ? updated : item));
-      setEditing(null); toast.success("Produto atualizado.");
-    } catch (caught) { report(caught, "Não foi possível atualizar o produto."); }
+      const confirmed = await getAdminProduct(editing.id);
+      setProducts(current => current.map(item => item.id === confirmed.id ? confirmed : item));
+      setEditing(null); setEditBaseline(""); setSaveState("saved");
+      if (confirmed.stock_quantity !== Number(stock)) {
+        toast.warning("O estoque mudou por outra operação durante a atualização. O valor mais recente foi carregado.");
+      } else if (previousStock !== confirmed.stock_quantity) {
+        toast.success("Estoque atualizado e confirmado.");
+      } else {
+        toast.success("Alterações salvas.");
+      }
+    } catch (caught) { setSaveState("error"); report(caught, "Não foi possível salvar. Tente novamente."); }
     finally { mutation.current = false; setSaving(false); }
   };
 
   const report = (caught: unknown, fallback: string) => {
     const message = caught instanceof Error ? caught.message : fallback;
     setError(message); toast.error(message);
+  };
+
+  const cancelEdit = () => {
+    if (dirty && !window.confirm("Existem alterações não salvas. Deseja descartá-las?")) return;
+    setEditing(null); setEditBaseline(""); setSaveState("idle"); setError(null);
   };
 
   const toggle = async (product: AdminProduct) => {
@@ -121,6 +153,9 @@ export function ProductManagementPage() {
       <h1 className={styles.topTitle}>Produtos</h1><p className={styles.topSubtitle}>Cadastre, edite e controle a vitrine.</p></div>
       <Button asChild><a href={routes.productCreate}>Novo produto</a></Button></header>
     {error && <p role="alert">{error}</p>}
+    {saveState !== "idle" && <p role={saveState === "error" ? "alert" : "status"} aria-live="polite">
+      {saveState === "dirty" ? "Existem alterações não salvas." : saveState === "saving" ? "Salvando..." : saveState === "saved" ? "Salvo." : "Erro ao salvar."}
+    </p>}
     <section className={styles.panel}>
       <div className={styles.orderActions}>
         <Input aria-label="Pesquisar produtos" placeholder="Pesquisar por nome" value={search} onChange={event => setSearch(event.target.value)} />
@@ -145,7 +180,7 @@ export function ProductManagementPage() {
                 <label>Adicionar foto <input aria-label="Adicionar foto" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => void upload(event)} disabled={saving} /></label>
               </> : <><strong>{product.name}</strong><span>{money(product.price)} · {product.stock_quantity} em estoque · {product.active ? "Publicado" : "Rascunho"}</span><small>{product.categories.map(category => category.name).join(", ") || "Sem categoria"}</small></>}
             </div>
-            <div className={styles.orderActions}>{open ? <><Button size="sm" onClick={() => void save()} disabled={saving}><Check /> Salvar</Button><Button size="sm" variant="ghost" onClick={() => setEditing(null)} disabled={saving}>Cancelar</Button></> : <Button size="sm" variant="outline" onClick={() => startEdit(product)} disabled={saving}><Pencil /> Editar</Button>}
+            <div className={styles.orderActions}>{open ? <><Button size="sm" onClick={() => void save()} disabled={saving || !dirty}><Check /> {saving ? "Salvando..." : "Salvar"}</Button><Button size="sm" variant="ghost" onClick={cancelEdit} disabled={saving}>Cancelar</Button></> : <Button size="sm" variant="outline" onClick={() => startEdit(product)} disabled={saving}><Pencil /> Editar</Button>}
               <Button size="sm" variant="outline" onClick={() => void toggle(product)} disabled={saving}>{product.active ? "Retirar da vitrine" : "Publicar"}</Button></div>
           </article>;
         })}</div>}
