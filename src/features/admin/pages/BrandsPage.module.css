@@ -1,0 +1,16 @@
+.layout { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.form { display: grid; gap: 1rem; }
+.state { padding: 1.5rem; }
+.search { position: relative; display: block; width: 12rem; }
+.search svg { position: absolute; top: 50%; left: .75rem; translate: 0 -50%; color: var(--theme-text-muted); pointer-events: none; }
+.search input { min-height: 2.25rem; padding-left: 2.1rem; }
+.rename { max-width: 22rem; }
+.actions { display: inline-flex; gap: .25rem; justify-content: flex-end; }
+.danger { color: var(--adm-danger) !important; }
+.count { font-weight: 700; color: var(--theme-brand-strong); }
+.noMatch { margin: 0; padding: 1rem 1.5rem; font-size: .875rem; color: var(--theme-text-secondary); }
+tr[aria-busy="true"] { opacity: .55; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .search { width: 100%; }
+}

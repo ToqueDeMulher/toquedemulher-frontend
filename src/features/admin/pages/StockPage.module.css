@@ -1,0 +1,43 @@
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.kpi {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: .875rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--theme-border-soft);
+  border-radius: 1rem;
+  background: var(--theme-card-bg);
+  box-shadow: var(--adm-shadow);
+}
+.kpi svg { grid-row: span 2; width: 2.5rem; height: 2.5rem; padding: .55rem; border-radius: .75rem; background: var(--theme-brand-soft); color: var(--theme-brand-strong); }
+.kpi span { font-size: .8125rem; color: var(--theme-text-secondary); }
+.kpi strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; color: var(--theme-text-primary); }
+.kpiDanger svg { background: var(--adm-danger-soft); color: var(--adm-danger); }
+.kpiWarning svg { background: var(--adm-warning-soft); color: var(--adm-warning); }
+.alert {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 1rem;
+  padding: .75rem 1rem;
+  border-radius: .75rem;
+  background: var(--adm-danger-soft);
+  color: var(--theme-text-primary);
+  font-size: .875rem;
+}
+.alert svg { flex-shrink: 0; color: var(--adm-danger); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--theme-border-soft); }
+.search { position: relative; display: block; width: min(20rem, 100%); }
+.search svg { position: absolute; top: 50%; left: .875rem; translate: 0 -50%; color: var(--theme-text-muted); pointer-events: none; }
+.search input { padding-left: 2.5rem; }
+.state { padding: 1.5rem; }
+.name { font-weight: 650; color: var(--theme-text-primary); text-decoration: none; }
+.name:hover { color: var(--theme-brand-strong); text-decoration: underline; }
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: minmax(0, 1fr); }
+  .toolbar { padding: 1rem; }
+  .search { width: 100%; }
+  .state { padding: 1rem; }
+}

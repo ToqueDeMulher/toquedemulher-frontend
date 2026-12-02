@@ -17,8 +17,11 @@ import { AdminLayout } from "@/features/admin/layout/AdminLayout";
 import { HelpPage } from "@/features/institutional/pages/HelpPage";
 import { AboutPage } from "@/features/institutional/pages/AboutPage";
 import { InstitutionalPage } from "@/features/institutional/pages/InstitutionalPage";
-import { ProductCreatePage } from "@/features/admin/pages/ProductCreatePage";
-import { ProductManagementPage } from "@/features/admin/pages/ProductManagementPage";
+import { ProductEditorPage } from "@/features/admin/pages/ProductEditorPage";
+import { ProductListPage } from "@/features/admin/pages/ProductListPage";
+import { BrandsPage } from "@/features/admin/pages/BrandsPage";
+import { StockPage } from "@/features/admin/pages/StockPage";
+import { ProductPreviewRoute } from "@/features/preview/ProductPreviewRoute";
 import { MissionsPage } from "@/features/gamification/pages/MissionsPage";
 import { RankingPage } from "@/features/gamification/pages/RankingPage";
 import { NotFoundPage } from "@/features/system/pages/NotFoundPage";
@@ -26,7 +29,10 @@ import { SearchResultsPage } from "@/features/catalog/pages/SearchResultsPage";
 import { AddressPage } from "@/features/auth/pages/AddressPage";
 import { FavoritesPage } from "@/features/catalog/pages/FavoritesPage";
 import { ResetPasswordPage } from "@/features/auth/pages/ResetPasswordPage";
-import { AnnouncementManagementPage } from "@/features/admin/pages/AnnouncementManagementPage";
+import { StoreContentPage } from "@/features/admin/pages/StoreContentPage";
+import { StorePreviewRoute } from "@/features/preview/StorePreviewRoute";
+import { StorePreviewProvider } from "@/features/preview/store-preview-context";
+import { CategoriesPage } from "@/features/admin/pages/CategoriesPage";
 
 export function AppRoutes() {
   return (
@@ -77,9 +83,27 @@ export function AppRoutes() {
       >
         <Route path={routes.adminShipping} element={<ShippingPage />} />
         <Route path={routes.adminDashboard} element={<AdminDashboardPage />} />
-        <Route path={routes.adminProducts} element={<ProductManagementPage />} />
-        <Route path={routes.adminAnnouncements} element={<AnnouncementManagementPage />} />
-        <Route path={routes.productCreate} element={<ProductCreatePage />} />
+        <Route path={routes.adminProducts} element={<ProductListPage />} />
+        <Route path={routes.adminStoreContent} element={<StoreContentPage />} />
+        <Route path={routes.adminAnnouncements} element={<Navigate to={`${routes.adminStoreContent}?aba=avisos`} replace />} />
+        <Route path={routes.productCreate} element={<ProductEditorPage mode="create" />} />
+        <Route path={routes.productEdit()} element={<ProductEditorPage mode="edit" />} />
+        <Route path={routes.adminCategories} element={<CategoriesPage />} />
+        <Route path={routes.adminBrands} element={<BrandsPage />} />
+        <Route path={routes.adminStock} element={<StockPage />} />
+      </Route>
+      {/* Storefront rendered inside the admin preview iframe: admin-only, never published. */}
+      <Route
+        element={
+          <RequireAdmin>
+            <StorePreviewProvider>
+              <AppLayout />
+            </StorePreviewProvider>
+          </RequireAdmin>
+        }
+      >
+        <Route path={routes.productPreview} element={<ProductPreviewRoute />} />
+        <Route path={routes.storePreview} element={<StorePreviewRoute />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

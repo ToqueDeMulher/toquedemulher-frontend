@@ -26,38 +26,16 @@ import { routes } from "@/app/router/paths";
 import { useAuth } from "@/features/auth/context/auth-context";
 import { useCart } from "@/features/cart/context/cart-context";
 import { Reveal } from "@/shared/animation/Reveal";
-import {
-  catalogCategories,
-  type CatalogCategorySlug,
-} from "@/features/catalog/data/catalog-products";
 import { useGamification } from "@/features/gamification/context/gamification-context";
 import { useCatalog } from "@/features/catalog/context/catalog-context";
 import { CatalogFeedback } from "@/features/catalog/components/CatalogFeedback";
-import skincareImage from "@/shared/assets/banner-off-season/Skincare.png";
 import byomaImage from "@/shared/assets/favorites-cards/Byoma.jpg";
 import diorImage from "@/shared/assets/favorites-cards/Instagram.jpg";
 import gisouImage from "@/shared/assets/favorites-cards/Gisou_Honey_Infused_lip_oil.jpg";
 import { BeautyFlower } from "@/shared/ui/BeautyFlower";
+import { useHomeBanners } from "@/features/catalog/hooks/use-home-banners";
 import styles from "./HomePage.module.css";
 
-const campaigns = [
-  {
-    image: null,
-    alt: "Seleção de perfumes",
-    label: "Um toque de desejo",
-    text: "Encontre seu novo favorito na nossa seleção de beleza.",
-    to: routes.category("perfumes"),
-    action: "Explorar perfumes",
-  },
-  {
-    image: skincareImage,
-    alt: "Seleção de skincare Toque de Mulher",
-    label: "Seu ritual de cuidado",
-    text: "Texturas e cuidados para um momento só seu.",
-    to: routes.category("skincare"),
-    action: "Descobrir skincare",
-  },
-];
 const edits = [
   {
     image: diorImage,
@@ -92,13 +70,15 @@ export function HomePage() {
     nextLevelName,
     pointsToNextLevel,
   } = useGamification();
+  const { items: campaigns, loading: heroLoading } = useHomeBanners();
+  const heroKeys = campaigns.map(item => item.key).join("|");
   const [heroApi, setHeroApi] = useState<CarouselApi>();
   const [heroIndex, setHeroIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
-  const [category, setCategory] = useState<CatalogCategorySlug | "all">("all");
+  const [category, setCategory] = useState("all");
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const { products: catalogProducts } = useCatalog();
+  const { products: catalogProducts, categories: storeCategories = [] } = useCatalog();
   const [recentIds] = useState(() => {
     try {
       const ids: unknown = JSON.parse(
@@ -112,6 +92,13 @@ export function HomePage() {
       return [];
     }
   });
+
+  useEffect(() => {
+    // A different set of banners (published update or preview edit) restarts at the first one.
+    setHeroIndex(0);
+    heroApi?.reInit();
+    heroApi?.scrollTo(0, true);
+  }, [heroKeys, heroApi]);
 
   useEffect(() => {
     if (!heroApi) return;
@@ -146,7 +133,7 @@ export function HomePage() {
       ? catalogProducts
       : catalogProducts.filter((product) => product.categories.includes(category))
   ).slice(0, 8);
-  const campaign = campaigns[heroIndex];
+  const campaign = campaigns[Math.min(heroIndex, campaigns.length - 1)];
 
   return (
     <div className={styles.page}>
@@ -161,15 +148,18 @@ export function HomePage() {
               setInteracting(false);
           }}
         >
+          {heroLoading ? (
+            <div className={`${styles.heroCarousel} ${styles.heroLoading}`} role="status" aria-label="Carregando destaques" />
+          ) : <>
           <Carousel
-            opts={{ loop: true }}
+            opts={{ loop: campaigns.length > 1 }}
             setApi={setHeroApi}
             className={styles.heroCarousel}
           >
             <CarouselContent>
               {campaigns.map((item, index) => (
                 <CarouselItem
-                  key={item.label}
+                  key={item.key}
                   aria-hidden={index !== heroIndex}
                 >
                   <Link
@@ -178,13 +168,16 @@ export function HomePage() {
                     tabIndex={index === heroIndex ? 0 : -1}
                     aria-label={item.action}
                   >
-                    {item.image ? <ImageWithFallback
-                      src={item.image}
-                      alt={item.alt}
-                      className={styles.heroImage}
-                      loading={index === 0 ? "eager" : "lazy"}
-                      fetchPriority={index === 0 ? "high" : "auto"}
-                    /> : <div className={styles.perfumeHero}>
+                    {item.image ? <picture>
+                      {item.mobileImage && <source media="(max-width: 639px)" srcSet={item.mobileImage} />}
+                      <ImageWithFallback
+                        src={item.image}
+                        alt={item.alt}
+                        className={styles.heroImage}
+                        loading={index === 0 ? "eager" : "lazy"}
+                        fetchPriority={index === 0 ? "high" : "auto"}
+                      />
+                    </picture> : <div className={styles.perfumeHero}>
                       <div><span>PERFUMES</span><h2>Uma assinatura<br />que é só sua.</h2><p>Explore as fragrâncias do catálogo.</p><strong>Descobrir perfumes <ArrowUpRight size={18} /></strong></div>
                       <BeautyFlower aria-hidden="true" />
                     </div>}
@@ -212,7 +205,7 @@ export function HomePage() {
             <div className={styles.heroControls}>
               {campaigns.map((item, index) => (
                 <button
-                  key={item.label}
+                  key={item.key}
                   type="button"
                   aria-label={`Mostrar destaque ${index + 1}`}
                   aria-pressed={index === heroIndex}
@@ -232,6 +225,7 @@ export function HomePage() {
               </button>
             </div>
           </div>
+          </>}
         </div>
       </section>
 
@@ -351,7 +345,7 @@ export function HomePage() {
           >
             Todos os favoritos
           </button>
-          {Object.values(catalogCategories).map((item) => (
+          {storeCategories.map((item) => (
             <button
               key={item.slug}
               type="button"

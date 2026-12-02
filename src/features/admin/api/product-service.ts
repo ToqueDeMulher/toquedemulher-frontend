@@ -6,6 +6,8 @@ import {
   UploadProductImageOptions,
   AdminCategory,
   AdminProduct,
+  StockAdjustmentResult,
+  StockMovement,
 } from "@/features/admin/types/product";
 import { apiRequest } from "@/shared/api/api-client";
 import type { CatalogProduct } from "@/features/catalog/data/catalog-products";
@@ -21,11 +23,12 @@ export async function getPublishedProduct(productId: string): Promise<CatalogPro
 
 export type { AdminProduct } from "@/features/admin/types/product";
 
-export const getAdminProducts = (filters: { search?: string; status?: string; categoryId?: number } = {}) => {
+export const getAdminProducts = (filters: { search?: string; status?: string; categoryId?: number; brandId?: number } = {}) => {
   const query = new URLSearchParams();
   if (filters.search?.trim()) query.set("search", filters.search.trim());
   if (filters.status && filters.status !== "all") query.set("status", filters.status);
   if (filters.categoryId) query.set("category_id", String(filters.categoryId));
+  if (filters.brandId) query.set("brand_id", String(filters.brandId));
   const suffix = query.size ? `?${query.toString()}` : "";
   return apiRequest<AdminProduct[]>(`/products/admin/all${suffix}`);
 };
@@ -45,6 +48,19 @@ export const updateProduct = (
     body: JSON.stringify(payload),
   });
 
+/** Sets an absolute balance; rejected with 409 (detail.current_quantity) if it changed since it was read. */
+export const adjustProductStock = (
+  productId: string,
+  input: { quantity: number; expected_quantity?: number; reason?: string },
+) =>
+  apiRequest<StockAdjustmentResult>(`/products/${encodeURIComponent(productId)}/stock/adjustments`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+
+export const getStockMovements = (productId: string, limit = 20) =>
+  apiRequest<StockMovement[]>(`/products/${encodeURIComponent(productId)}/stock/movements?limit=${limit}`);
+
 export const deleteProduct = (productId: string) =>
   apiRequest<{ message: string }>(`/products/${encodeURIComponent(productId)}`, {
     method: "DELETE",
@@ -55,6 +71,18 @@ export const publishProduct = (productId: string) =>
 
 export const unpublishProduct = (productId: string) =>
   apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/unpublish`, { method: "POST" });
+
+export const archiveProduct = (productId: string) =>
+  apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/archive`, { method: "POST" });
+
+export const unarchiveProduct = (productId: string) =>
+  apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/unarchive`, { method: "POST" });
+
+export const duplicateProduct = (productId: string) =>
+  apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/duplicate`, { method: "POST" });
+
+export const deleteProductImage = (productId: string, imageId: number) =>
+  apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/images/${imageId}`, { method: "DELETE" });
 
 export const setPrimaryProductImage = (productId: string, imageId: number) =>
   apiRequest<AdminProduct>(`/products/${encodeURIComponent(productId)}/images/${imageId}/primary`, { method: "POST" });

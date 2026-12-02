@@ -1,0 +1,123 @@
+/* Page structure shared by every admin screen. */
+.page { display: grid; gap: 1.5rem; min-width: 0; padding-bottom: 3rem; }
+
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: .5rem 0 .25rem;
+}
+.pageHeading { min-width: 0; flex: 1 1 24rem; }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0 0 .5rem;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--theme-brand-strong);
+}
+.titleRow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 2.6vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+  color: var(--theme-text-primary);
+}
+.description { margin: .5rem 0 0; max-width: 46rem; font-size: .9375rem; line-height: 1.55; color: var(--theme-text-secondary); }
+.pageActions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+.panel {
+  min-width: 0;
+  border: 1px solid var(--theme-border-soft);
+  border-radius: 1rem;
+  background: var(--theme-card-bg);
+  box-shadow: var(--adm-shadow, none);
+}
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem 0;
+}
+.panelHeading { min-width: 0; flex: 1 1 16rem; }
+.panelTitle { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.025em; color: var(--theme-text-primary); font-family: var(--font-display); }
+.panelDescription { margin: .25rem 0 0; font-size: .875rem; line-height: 1.5; color: var(--theme-text-secondary); }
+.panelActions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.panelBody { padding: 1.25rem 1.5rem 1.5rem; min-width: 0; }
+.panelBodyFlush { padding: 1rem 0 0; min-width: 0; }
+.panelFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: flex-end;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--theme-border-soft);
+  background: var(--theme-surface-secondary);
+  border-radius: 0 0 1rem 1rem;
+}
+@media (max-width: 640px) {
+  .panelHeader { padding: 1rem 1rem 0; }
+  .panelBody { padding: 1rem; }
+  .panelFooter { padding: .875rem 1rem; }
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.badgeDot { width: .4rem; height: .4rem; border-radius: 999px; background: currentColor; }
+.badge_success { color: var(--adm-success, #17663f); background: var(--adm-success-soft, #e8f6ee); }
+.badge_neutral { color: var(--theme-text-secondary); background: var(--theme-surface-secondary); border-color: var(--theme-border-soft); }
+.badge_warning { color: var(--adm-warning, #8a4b00); background: var(--adm-warning-soft, #fff4e0); }
+.badge_danger { color: var(--adm-danger, #b4232f); background: var(--adm-danger-soft, #fdecee); }
+.badge_brand { color: var(--theme-brand-strong); background: var(--theme-brand-soft); }
+.badge_info { color: var(--adm-info, #1d4e89); background: var(--adm-info-soft, #e8f0fb); }
+
+/* Tables: scroll horizontally inside their panel instead of the page. */
+.tableWrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .875rem; }
+.table th {
+  position: sticky;
+  top: 0;
+  padding: .7rem 1rem;
+  text-align: left;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--theme-text-secondary);
+  background: var(--theme-surface-secondary);
+  border-bottom: 1px solid var(--theme-border-soft);
+  white-space: nowrap;
+}
+.table td {
+  padding: .8rem 1rem;
+  border-bottom: 1px solid var(--theme-border-soft);
+  vertical-align: middle;
+  color: var(--theme-text-primary);
+}
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover td { background: color-mix(in srgb, var(--theme-brand) 3%, transparent); }
+.numeric { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.actionsCell { text-align: right !important; white-space: nowrap; }
+.mutedText { color: var(--theme-text-secondary); font-size: .8125rem; }
+.primaryText { font-weight: 650; color: var(--theme-text-primary); }

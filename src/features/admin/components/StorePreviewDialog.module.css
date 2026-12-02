@@ -1,0 +1,32 @@
+.body { padding: 1rem 1.25rem 1.25rem; background: var(--theme-surface-secondary); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .3rem .7rem;
+  border-radius: 999px;
+  background: var(--adm-info-soft);
+  color: var(--adm-info);
+  font-size: .8125rem;
+  font-weight: 700;
+}
+.stage { display: flex; justify-content: center; width: 100%; min-width: 0; }
+.device { position: relative; overflow: hidden; flex-shrink: 0; background: #fff; }
+.desktop { border: 1px solid var(--theme-border-soft); border-radius: .625rem; box-shadow: var(--adm-shadow); }
+.phone { padding: 10px; border-radius: 2rem; background: #241018; box-shadow: 0 20px 50px rgb(43 22 32 / 30%); }
+.phone .frame { border-radius: 1.4rem; }
+.frame { display: block; border: 0; background: #fff; transform-origin: top left; }
+.loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  background: var(--theme-card-bg);
+  color: var(--theme-text-secondary);
+  font-size: .9375rem;
+}
+@media (max-width: 640px) { .body { padding: .75rem; } }

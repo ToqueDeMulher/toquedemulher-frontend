@@ -1,258 +1,182 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Truck,
-  LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
-  PackagePlus,
-  PackageSearch,
-  Megaphone,
-  Store,
-  UserRound,
-  X,
-} from "lucide-react";
-import { Button } from "@/shared/ui/button";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Store, UserRound, X } from "lucide-react";
 import { Toaster } from "@/shared/ui/sonner";
 import { routes } from "@/app/router/paths";
 import { useAuth } from "@/features/auth/context/auth-context";
-import { useIsMobile } from "@/shared/ui/use-mobile";
+import { ConfirmProvider, useMediaQuery } from "@/features/admin/ui";
+import { adminNavGroups, currentNavItem } from "./admin-nav";
 import styles from "./AdminLayout.module.css";
 
-const adminNavItems = [
-  {
-    to: routes.adminDashboard,
-    label: "Visão geral",
-    icon: LayoutDashboard,
-  },
-  {
-    to: routes.productCreate,
-    label: "Novo produto",
-    icon: PackagePlus,
-  },
-  {
-    to: routes.adminProducts,
-    label: "Produtos",
-    icon: PackageSearch,
-  },
-  { to: routes.adminShipping, label: "Envios e etiquetas", icon: Truck },
-] as const;
+const COLLAPSE_KEY = "tdm_admin_sidebar_collapsed";
 
-const contentNavItems = [
-  { to: routes.adminAnnouncements, label: "Faixa de avisos", icon: Megaphone },
-] as const;
-
-export function AdminLayout() {
+function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+  const { pathname } = useLocation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const isMobile = useIsMobile();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const currentPage = [...adminNavItems, ...contentNavItems].find((item) => item.to === location.pathname)?.label ?? "Gestão";
-  const userInitial = (user?.name ?? user?.email ?? "A").charAt(0).toUpperCase();
-
-  useEffect(() => {
-    setIsSidebarOpen(!isMobile);
-  }, [isMobile]);
-
-  useEffect(() => {
-    document.body.classList.add("dark", "admin-theme-dark");
-    return () => document.body.classList.remove("dark", "admin-theme-dark");
-  }, []);
-
-  useEffect(() => {
-    if (isMobile) {
-      setIsSidebarOpen(false);
-    }
-  }, [isMobile, location.pathname]);
-
-  useEffect(() => {
-    if (!isMobile || !isSidebarOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsSidebarOpen(false);
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [isMobile, isSidebarOpen]);
-
-  const handleLogout = () => {
-    logout();
-    navigate(routes.home);
-  };
+  const initial = (user?.name ?? user?.email ?? "A").charAt(0).toUpperCase();
+  const linkClass = (active: boolean) => `${styles.navLink} ${active ? styles.navLinkActive : ""}`;
 
   return (
-    <div
-      className={`dark ${styles.shell} ${
-        isSidebarOpen ? styles.shellSidebarOpen : styles.shellSidebarClosed
-      }`}
-    >
-      {isMobile && isSidebarOpen && (
-        <button
-          type="button"
-          className={styles.backdrop}
-          aria-label="Fechar menu lateral"
-          onClick={() => setIsSidebarOpen(false)}
-        />
+    <>
+      <Link to={routes.adminDashboard} className={styles.brand} aria-label="Toque de Mulher — visão geral" onClick={onNavigate}>
+        <img className={styles.brandSymbol} src="/icone.png" alt="" width={40} height={40} />
+        {!collapsed && <span className={styles.brandText}><strong>toque de mulher<span>.</span></strong><small>Painel de gestão</small></span>}
+      </Link>
+
+      <nav className={styles.nav} aria-label="Seções do painel">
+        {adminNavGroups.map(group => (
+          <div key={group.label} className={styles.navGroup} role="group" aria-labelledby={`nav-${group.label}`}>
+            <span id={`nav-${group.label}`} className={collapsed ? "sr-only" : styles.navHeading}>{group.label}</span>
+            <ul className={styles.navList}>
+              {group.items.filter(item => !item.pending).map(item => {
+                const Icon = item.icon;
+                if (!item.to) {
+                  return (
+                    <li key={item.label}>
+                      <span className={`${styles.navLink} ${styles.navLinkPending}`} aria-disabled="true" title={collapsed ? `${item.label} (${item.pending})` : undefined}>
+                        <Icon className={styles.navIcon} aria-hidden="true" />
+                        {collapsed ? <span className="sr-only">{item.label} — {item.pending}</span> : <>
+                          <span className={styles.navLabel}>{item.label}</span>
+                          <span className={styles.pendingTag}>{item.pending}</span>
+                        </>}
+                      </span>
+                    </li>
+                  );
+                }
+                const active = Boolean(item.match?.(pathname));
+                return (
+                  <li key={item.label}>
+                    <Link to={item.to} className={linkClass(active)} aria-current={active ? "page" : undefined}
+                      title={collapsed ? item.label : undefined} onClick={onNavigate}>
+                      <Icon className={styles.navIcon} aria-hidden="true" />
+                      <span className={collapsed ? "sr-only" : styles.navLabel}>{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+
+        <div className={styles.navGroup} role="group" aria-labelledby="nav-conta">
+          <span id="nav-conta" className={collapsed ? "sr-only" : styles.navHeading}>Conta</span>
+          <ul className={styles.navList}>
+            <li>
+              <Link to={routes.profile} className={linkClass(false)} title={collapsed ? "Minha conta" : undefined} onClick={onNavigate}>
+                <UserRound className={styles.navIcon} aria-hidden="true" />
+                <span className={collapsed ? "sr-only" : styles.navLabel}>Minha conta</span>
+              </Link>
+            </li>
+            <li>
+              <Link to={routes.home} className={linkClass(false)} title={collapsed ? "Ver loja" : undefined} onClick={onNavigate}>
+                <Store className={styles.navIcon} aria-hidden="true" />
+                <span className={collapsed ? "sr-only" : styles.navLabel}>Ver loja</span>
+              </Link>
+            </li>
+            <li>
+              <button type="button" className={linkClass(false)} title={collapsed ? "Sair" : undefined}
+                onClick={() => { logout(); navigate(routes.home); }}>
+                <LogOut className={styles.navIcon} aria-hidden="true" />
+                <span className={collapsed ? "sr-only" : styles.navLabel}>Sair</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div className={styles.account}>
+        <span className={styles.avatar} aria-hidden="true">{initial}</span>
+        {!collapsed && <span className={styles.accountText}>
+          <strong>{user?.name ?? "Administrador"}</strong>
+          <small>{user?.email ?? "Conta administradora"}</small>
+        </span>}
+      </div>
+    </>
+  );
+}
+
+export function AdminLayout() {
+  const location = useLocation();
+  const isMobile = useMediaQuery("(max-width: 1023px)");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem(COLLAPSE_KEY) === "1"; } catch { return false; }
+  });
+  const current = currentNavItem(location.pathname);
+  const pageLabel = location.pathname.startsWith("/admin/produtos/") && location.pathname !== routes.productCreate
+    ? "Editar produto" : current?.item.label ?? "Gestão";
+
+  useEffect(() => {
+    document.body.classList.add("admin-theme");
+    return () => document.body.classList.remove("admin-theme");
+  }, []);
+
+  useEffect(() => { setDrawerOpen(false); }, [location.pathname, isMobile]);
+
+  const toggleCollapsed = () => setCollapsed(value => {
+    try { localStorage.setItem(COLLAPSE_KEY, value ? "0" : "1"); } catch { /* Storage may be unavailable. */ }
+    return !value;
+  });
+
+  return (
+    <div className={`${styles.shell} ${!isMobile && collapsed ? styles.shellCollapsed : ""}`}>
+      <a href="#admin-main" className={styles.skipLink}>Pular para o conteúdo</a>
+
+      {!isMobile && (
+        <aside className={styles.sidebar} aria-label="Navegação administrativa">
+          <SidebarContent collapsed={collapsed} />
+        </aside>
       )}
 
-      <aside
-        className={`${styles.sidebar} ${
-          isSidebarOpen ? styles.sidebarOpen : styles.sidebarClosed
-        }`}
-        aria-label="Navegação administrativa"
-        inert={isMobile && !isSidebarOpen}
-      >
-        <div className={styles.sidebarTopRow}>
-          <div className={styles.brandSymbol} aria-hidden="true">t<span>.</span></div>
-          <span className={`${styles.brandWordmark} ${!isSidebarOpen ? styles.contentHidden : ""}`}>
-            toque de mulher<span>.</span>
-          </span>
-          {isMobile && (
-            <Button type="button" variant="ghost" size="icon" className={styles.sidebarToggle}
-              onClick={() => setIsSidebarOpen(false)} aria-label="Fechar menu administrativo">
-              <X className={styles.toggleIcon} />
-            </Button>
+      {isMobile && (
+        <DialogPrimitive.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
+          <DialogPrimitive.Portal>
+            <DialogPrimitive.Overlay className={styles.drawerOverlay} />
+            <DialogPrimitive.Content className={`${styles.sidebar} ${styles.drawer}`} aria-describedby={undefined}>
+              <DialogPrimitive.Title className="sr-only">Menu do painel</DialogPrimitive.Title>
+              <DialogPrimitive.Close className={styles.drawerClose} aria-label="Fechar menu"><X size={20} /></DialogPrimitive.Close>
+              <SidebarContent collapsed={false} onNavigate={() => setDrawerOpen(false)} />
+            </DialogPrimitive.Content>
+          </DialogPrimitive.Portal>
+        </DialogPrimitive.Root>
+      )}
+
+      <div className={styles.main}>
+        <header className={styles.topbar}>
+          {isMobile ? (
+            <button type="button" className={styles.iconButton} onClick={() => setDrawerOpen(true)} aria-label="Abrir menu" aria-expanded={drawerOpen}>
+              <Menu size={20} />
+            </button>
+          ) : (
+            <button type="button" className={styles.iconButton} onClick={toggleCollapsed}
+              aria-label={collapsed ? "Expandir menu lateral" : "Recolher menu lateral"} aria-pressed={collapsed}>
+              {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+            </button>
           )}
-        </div>
+          <nav aria-label="Você está em" className={styles.breadcrumb}>
+            <ol>
+              <li><Link to={routes.adminDashboard}>Admin</Link></li>
+              {current && current.group.label !== "Dashboard" && <>
+                <li aria-hidden="true"><ChevronRight size={14} /></li>
+                <li className={styles.crumbGroup}>{current.group.label}</li>
+              </>}
+              <li aria-hidden="true"><ChevronRight size={14} /></li>
+              <li aria-current="page"><strong>{pageLabel}</strong></li>
+            </ol>
+          </nav>
+          {isMobile && <img className={styles.topbarBrand} src="/icone.png" width={32} height={32} alt="Toque de Mulher" />}
+        </header>
 
-        <div className={styles.brandBlock}>
-          <span className={`${styles.brandEyebrow} ${!isSidebarOpen ? styles.contentHidden : ""}`}>
-            PAINEL DE GESTÃO
-          </span>
-          <p className={`${styles.brandText} ${!isSidebarOpen ? styles.contentHidden : ""}`}>
-            Sua loja, em um só lugar.
-          </p>
-        </div>
+        <main id="admin-main" className={styles.content} tabIndex={-1}>
+          <ConfirmProvider>
+            <Outlet />
+          </ConfirmProvider>
+        </main>
+      </div>
 
-        <nav className={styles.nav} aria-label="Seções do painel">
-          <span className={`${styles.navHeading} ${!isSidebarOpen ? styles.contentHidden : ""}`}>
-            OPERAÇÃO
-          </span>
-          {adminNavItems.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === routes.adminDashboard}
-                title={!isSidebarOpen && !isMobile ? item.label : undefined}
-                aria-label={item.label}
-                className={({ isActive }) =>
-                  `${styles.navLink} ${isActive ? styles.navLinkActive : ""} ${
-                    !isSidebarOpen ? styles.navLinkCollapsed : ""
-                  }`
-                }
-              >
-                <Icon className={styles.navIcon} />
-                <span
-                  className={!isSidebarOpen ? styles.contentHidden : undefined}
-                >
-                  {item.label}
-                </span>
-              </NavLink>
-            );
-          })}
-          <span className={`${styles.navHeading} ${styles.accountNavHeading} ${!isSidebarOpen ? styles.contentHidden : ""}`}>
-            CONTEÚDO DA LOJA
-          </span>
-          {contentNavItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink key={item.to} to={item.to} title={!isSidebarOpen && !isMobile ? item.label : undefined}
-                aria-label={item.label} className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ""} ${!isSidebarOpen ? styles.navLinkCollapsed : ""}`}>
-                <Icon className={styles.navIcon} />
-                <span className={!isSidebarOpen ? styles.contentHidden : undefined}>{item.label}</span>
-              </NavLink>
-            );
-          })}
-          <span className={`${styles.navHeading} ${styles.accountNavHeading} ${!isSidebarOpen ? styles.contentHidden : ""}`}>
-            CONTA E LOJA
-          </span>
-          <NavLink
-            to={routes.profile}
-            title={!isSidebarOpen && !isMobile ? "Minha conta" : undefined}
-            aria-label="Minha conta de cliente"
-            className={`${styles.navLink} ${!isSidebarOpen ? styles.navLinkCollapsed : ""}`}
-          >
-            <UserRound className={styles.navIcon} />
-            <span className={!isSidebarOpen ? styles.contentHidden : undefined}>Minha conta</span>
-          </NavLink>
-        </nav>
-
-        <div className={styles.sidebarActions}>
-          <div className={styles.accountCard}>
-            <span className={styles.accountAvatar} aria-hidden="true">{userInitial}</span>
-            <div className={`${styles.accountInfo} ${!isSidebarOpen ? styles.contentHidden : ""}`}>
-              <strong className={styles.accountName}>{user?.name ?? "Administrador"}</strong>
-              <span className={styles.accountEmail}>{user?.email ?? "Conta administradora"}</span>
-            </div>
-          </div>
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className={`${styles.storeButton} ${
-              !isSidebarOpen ? styles.actionButtonCollapsed : ""
-            }`}
-          >
-            <NavLink to={routes.home}>
-              <Store className={styles.actionIcon} />
-              <span
-                className={!isSidebarOpen ? styles.contentHidden : undefined}
-              >
-                Ver loja
-              </span>
-            </NavLink>
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="lg"
-            className={`${styles.logoutButton} ${
-              !isSidebarOpen ? styles.actionButtonCollapsed : ""
-            }`}
-            onClick={handleLogout}
-          >
-            <LogOut className={styles.actionIcon} />
-            <span className={!isSidebarOpen ? styles.contentHidden : undefined}>
-              Sair
-            </span>
-          </Button>
-        </div>
-      </aside>
-
-      <main className={styles.main}>
-        <div className={styles.mainInner}>
-          <div className={styles.statusBar}>
-            <div className={styles.statusTextWrap}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className={styles.mainToggle}
-                onClick={() => setIsSidebarOpen((prev) => !prev)}
-                aria-label={isSidebarOpen ? "Fechar sidebar" : "Abrir sidebar"}
-              >
-                {isSidebarOpen ? (
-                  <PanelLeftClose className={styles.toggleIcon} />
-                ) : (
-                  <PanelLeftOpen className={styles.toggleIcon} />
-                )}
-              </Button>
-              <span className={styles.breadcrumbRoot}>Admin</span>
-              <span className={styles.breadcrumbSeparator}>/</span>
-              <span className={styles.statusText}>{currentPage}</span>
-            </div>
-            <span className={styles.statusContext}>ÁREA ADMINISTRATIVA</span>
-          </div>
-
-          <Outlet />
-        </div>
-      </main>
-
-      <Toaster position="top-right" richColors theme="dark" />
+      <Toaster position={isMobile ? "top-center" : "bottom-right"} richColors theme="light" closeButton />
     </div>
   );
 }

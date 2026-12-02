@@ -1,0 +1,15 @@
+.ribbon {
+  position: fixed;
+  right: .75rem;
+  bottom: .75rem;
+  z-index: 90;
+  padding: .35rem .75rem;
+  border-radius: 999px;
+  background: rgb(42 18 32 / 88%);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  pointer-events: none;
+}
+.waiting { display: grid; place-items: center; min-height: 60vh; color: #6f5a64; font-size: .9375rem; }
