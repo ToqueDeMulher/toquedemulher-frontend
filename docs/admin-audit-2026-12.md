@@ -119,3 +119,43 @@ desse backend.
   substituídas pelo editor. Contato e e-mail do fornecedor e validade por
   lote, que eram campos desabilitados, agora aparecem como texto de ajuda
   dizendo que ainda não são cadastrados pelo painel.
+
+## Conteúdo da loja (PR `feat/store-content-cms`)
+
+Depende do backend `feat/banner-cms`. A migração
+`20261203100000_banner_content_revisions.sql` e o bucket de Storage
+configurado (`SUPABASE_BANNER_FOLDER`, padrão `banners/`) precisam existir
+antes do deploy desse backend.
+
+- **Admin → Personalização → Conteúdo da loja**
+  (`/admin/personalizacao/conteudo`), com as abas `?aba=carrossel`, `avisos`
+  e `previa`. O endereço antigo `/admin/conteudo/avisos` redireciona para a
+  aba de avisos. As abas ficam montadas: trocar de aba não perde edições não
+  salvas, e um ponto ao lado do nome indica alterações pendentes.
+- **Carrossel**: até 8 banners. A lista tem miniatura, posição e status
+  (Publicado, Alterado, Novo, Inativo, Revisar), comparando com o carrossel
+  no ar pelo `banner_key`, e permite reordenar. Cada banner tem imagem para
+  computador (obrigatória) e para celular (opcional), título, subtítulo,
+  texto e destino do botão (só caminhos internos, com sugestões das
+  categorias) e texto alternativo obrigatório. Também dá para ativar ou
+  desativar (arquivar no rascunho), duplicar e remover com confirmação.
+  - As imagens são validadas (tipo e largura mínima de 1200 px no computador
+    e 600 px no celular), reduzidas e convertidas para WebP no navegador antes
+    do envio. O upload grava só o arquivo; a loja não muda até salvar e
+    publicar.
+  - **Salvar rascunho** não publica. **Publicar carrossel** exige rascunho
+    salvo, ao menos um banner ativo e confirmação, que informa quantos
+    banners entram e quais saem. **Descartar** volta ao publicado, também
+    com confirmação. "Liberar imagens sem uso" chama a limpeza do backend,
+    que nunca apaga imagens referenciadas pelo rascunho, pelo publicado ou
+    pelo histórico.
+- **Faixa de avisos**: mesmas funções de antes (até 20 mensagens, ordenar,
+  ativar, prévia com o componente real, salvar, publicar, descartar), agora
+  com erros ao lado de cada campo.
+- **Prévia**: a Home real (`/previa/loja`, só para administradores) em
+  computador e celular ao mesmo tempo, com o carrossel e a faixa exatamente
+  como estão nos editores, inclusive o que não foi salvo. Nada é gravado.
+- **Loja**: a Home usa o carrossel publicado (`GET /banners`), com `<picture>`
+  para a imagem de celular (até 639 px). Antes da primeira publicação, se a
+  API falhar ou se demorar mais de 4 s, mostra os destaques atuais (Perfumes
+  e Skincare), que continuam como reserva.

@@ -28,6 +28,7 @@ import {
 } from "@/features/catalog/data/catalog-products";
 import styles from "./Header.module.css";
 import { AnnouncementBar } from "@/features/store-content/components/AnnouncementBar";
+import { useStorePreview } from "@/features/preview/store-preview-context";
 import {
   FALLBACK_ANNOUNCEMENT,
   getPublicAnnouncements,
@@ -40,6 +41,8 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [announcements, setAnnouncements] = useState(FALLBACK_ANNOUNCEMENT.messages);
+  // Inside the admin preview iframe the draft announcements replace the published ones.
+  const storePreview = useStorePreview();
   const { isLoggedIn } = useAuth();
   const { products } = useCatalog();
   const { itemCount, openCart } = useCart();
@@ -124,7 +127,7 @@ export function Header() {
 
   return (
     <>
-      <AnnouncementBar messages={announcements} />
+      <AnnouncementBar messages={storePreview ? storePreview.announcements : announcements} preview={Boolean(storePreview)} />
       <header className={styles.header} data-scrolled={scrolled}>
         <div className={styles.mainRow}>
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>

@@ -12,8 +12,9 @@ export const routes = {
   adminCategories: "/admin/catalogo/categorias",
   adminBrands: "/admin/catalogo/marcas",
   adminStock: "/admin/estoque",
-  /** Store content (banners and announcement bar); replaced by its own page in the content PR. */
-  adminStoreContent: "/admin/conteudo/avisos",
+  /** Store content: carousel, announcement bar and joint preview (tab in ?aba=). */
+  adminStoreContent: "/admin/personalizacao/conteudo",
+  storePreview: "/previa/loja",
   productEdit: (productId: string = ":productId") => `/admin/produtos/${productId}`,
   productPreview: "/previa/produto",
   cart: "/carrinho",

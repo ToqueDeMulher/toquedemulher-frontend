@@ -101,6 +101,7 @@ export function Tabs({ value, onValueChange, tabs, label, children }: {
   );
 }
 
-export function TabPanel({ value, children }: { value: string; children: ReactNode }) {
-  return <TabsPrimitive.Content value={value} className={styles.tabPanel}>{children}</TabsPrimitive.Content>;
+/** keepMounted keeps unsaved state of editors alive while another tab is shown. */
+export function TabPanel({ value, children, keepMounted = false }: { value: string; children: ReactNode; keepMounted?: boolean }) {
+  return <TabsPrimitive.Content value={value} className={styles.tabPanel} forceMount={keepMounted || undefined}>{children}</TabsPrimitive.Content>;
 }

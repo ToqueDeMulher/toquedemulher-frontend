@@ -162,3 +162,5 @@
 .tab:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--theme-focus); }
 .tabIcon { display: grid; place-items: center; }
 .tabPanel { min-width: 0; outline: none; }
+
+.tabPanel[data-state="inactive"] { display: none; }

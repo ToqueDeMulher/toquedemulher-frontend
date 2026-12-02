@@ -14,9 +14,10 @@ export type FrameMessage = { source: typeof PREVIEW_SOURCE_FRAME; type: "ready" 
 const sameOrigin = (event: MessageEvent) => event.origin === window.location.origin;
 
 /** Inside the iframe: announces readiness and keeps the latest payload sent by the admin. */
-export function usePreviewPayload<T>(): T | null {
+export function usePreviewPayload<T>(enabled = true): T | null {
   const [payload, setPayload] = useState<T | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     const onMessage = (event: MessageEvent) => {
       if (!sameOrigin(event) || event.source !== window.parent) return;
       const data = event.data as PreviewMessage<T> | undefined;
@@ -27,7 +28,7 @@ export function usePreviewPayload<T>(): T | null {
       window.parent.postMessage({ source: PREVIEW_SOURCE_FRAME, type: "ready" } satisfies FrameMessage, window.location.origin);
     }
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [enabled]);
   return payload;
 }
 

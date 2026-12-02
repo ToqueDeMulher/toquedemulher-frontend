@@ -7,6 +7,7 @@ import {
   isCatalogCategorySlug,
 } from "@/features/catalog/data/catalog-products";
 import { routes } from "@/app/router/paths";
+import { isPreviewPath, usePreviewProduct } from "@/features/preview/store-preview-context";
 import styles from "./PageNavigation.module.css";
 
 type BreadcrumbItem = {
@@ -111,7 +112,12 @@ export function PageNavigation() {
   const location = useLocation();
   const navigate = useNavigate();
   const { products } = useCatalog();
-  const items = getBreadcrumbItems(location.pathname, location.search, products);
+  // In the admin preview iframe, behave exactly as on the page being previewed.
+  const previewProduct = usePreviewProduct();
+  const pathname = previewProduct ? routes.product(previewProduct.id)
+    : location.pathname === routes.storePreview ? routes.home : location.pathname;
+  const items = isPreviewPath(location.pathname) && !previewProduct && pathname !== routes.home ? []
+    : getBreadcrumbItems(pathname, location.search, previewProduct ? [previewProduct, ...products] : products);
 
   if (items.length === 0) return null;
 

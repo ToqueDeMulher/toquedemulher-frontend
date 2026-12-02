@@ -158,6 +158,7 @@ function ProductEditor({ mode, productId }: { mode: "create" | "edit"; productId
     values, productId: product?.id, slug: product?.slug, images: previewImages, stock,
     categories: categories.length ? categories : product?.categories ?? [], brandName,
   }), [values, product, previewImages, stock, categories, brandName]);
+  const productPreviewPayload = useMemo(() => ({ kind: "product" as const, product: previewPayload }), [previewPayload]);
 
   const set = <K extends EditorField>(field: K, value: EditorValues[K]) => {
     setValues(current => ({ ...current, [field]: value }));
@@ -784,7 +785,7 @@ function ProductEditor({ mode, productId }: { mode: "create" | "edit"; productId
 
       {product && <StockAdjustDialog product={stockOpen ? product : null} onClose={() => setStockOpen(false)}
         onAdjusted={(_, quantity) => setProduct(current => current ? { ...current, stock_quantity: quantity } : current)} />}
-      <StorePreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} src={routes.productPreview} payload={previewPayload}
+      <StorePreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} src={routes.productPreview} payload={productPreviewPayload}
         title={`Prévia: ${values.name.trim() || "novo produto"}`}
         description={dirty || mode === "create"
           ? "Mostra o que está na tela, inclusive alterações ainda não salvas. Visualizar não salva nem publica."

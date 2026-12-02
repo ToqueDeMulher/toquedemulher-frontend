@@ -29,7 +29,9 @@ import { SearchResultsPage } from "@/features/catalog/pages/SearchResultsPage";
 import { AddressPage } from "@/features/auth/pages/AddressPage";
 import { FavoritesPage } from "@/features/catalog/pages/FavoritesPage";
 import { ResetPasswordPage } from "@/features/auth/pages/ResetPasswordPage";
-import { AnnouncementManagementPage } from "@/features/admin/pages/AnnouncementManagementPage";
+import { StoreContentPage } from "@/features/admin/pages/StoreContentPage";
+import { StorePreviewRoute } from "@/features/preview/StorePreviewRoute";
+import { StorePreviewProvider } from "@/features/preview/store-preview-context";
 import { CategoriesPage } from "@/features/admin/pages/CategoriesPage";
 
 export function AppRoutes() {
@@ -82,7 +84,8 @@ export function AppRoutes() {
         <Route path={routes.adminShipping} element={<ShippingPage />} />
         <Route path={routes.adminDashboard} element={<AdminDashboardPage />} />
         <Route path={routes.adminProducts} element={<ProductListPage />} />
-        <Route path={routes.adminAnnouncements} element={<AnnouncementManagementPage />} />
+        <Route path={routes.adminStoreContent} element={<StoreContentPage />} />
+        <Route path={routes.adminAnnouncements} element={<Navigate to={`${routes.adminStoreContent}?aba=avisos`} replace />} />
         <Route path={routes.productCreate} element={<ProductEditorPage mode="create" />} />
         <Route path={routes.productEdit()} element={<ProductEditorPage mode="edit" />} />
         <Route path={routes.adminCategories} element={<CategoriesPage />} />
@@ -93,11 +96,14 @@ export function AppRoutes() {
       <Route
         element={
           <RequireAdmin>
-            <AppLayout />
+            <StorePreviewProvider>
+              <AppLayout />
+            </StorePreviewProvider>
           </RequireAdmin>
         }
       >
         <Route path={routes.productPreview} element={<ProductPreviewRoute />} />
+        <Route path={routes.storePreview} element={<StorePreviewRoute />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

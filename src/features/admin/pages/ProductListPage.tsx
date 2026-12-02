@@ -190,11 +190,11 @@ export function ProductListPage() {
     return primary ? categoryLabel(primary, categories.categories.length ? categories.categories : product.categories) : null;
   };
 
-  const previewPayload = useMemo(() => preview ? toCatalogPreview({
+  const previewPayload = useMemo(() => preview ? { kind: "product" as const, product: toCatalogPreview({
     values: valuesFromProduct(preview), productId: preview.id, slug: preview.slug,
     images: (preview.images ?? []).map(image => ({ url: image.url, alt: image.alt_text || preview.name })),
     stock: preview.stock_quantity, categories: preview.categories, brandName: preview.brand?.name ?? null,
-  }) : null, [preview]);
+  }) } : null, [preview]);
 
   const clearFilters = () => {
     setSearch("");

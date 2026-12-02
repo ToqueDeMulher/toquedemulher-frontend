@@ -1,0 +1,7 @@
+.dot { display: inline-block; width: .5rem; height: .5rem; border-radius: 999px; background: var(--adm-warning); }
+.previews { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 1.5rem; align-items: start; }
+.previewDesktop, .previewMobile { display: grid; gap: .625rem; min-width: 0; }
+.previewTitle { margin: 0; font-family: inherit; font-size: .8125rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--theme-text-secondary); }
+@media (max-width: 1180px) {
+  .previews { grid-template-columns: minmax(0, 1fr); }
+}
